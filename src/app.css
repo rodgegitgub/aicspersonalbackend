@@ -1,0 +1,8 @@
+@import "tailwindcss";
+@plugin "daisyui" {
+	themes: lemonade --default;
+}
+
+.btn-outline.btn-primary:hover {
+	color: white;
+}
