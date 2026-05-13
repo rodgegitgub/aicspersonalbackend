@@ -1,6 +1,6 @@
 <script lang="ts">
-	import AddBudgetYearModal from "$lib/modals/AddBudgetYear.svelte";
 	import { enhance } from "$app/forms";
+	import AddBudgetYearModal from "$lib/modals/AddBudgetYear.svelte";
 
 	let { data } = $props();
 
@@ -35,7 +35,7 @@
 							<td>{entry.year}</td>
 							<td>
 								<button class="btn btn-ghost btn-xs">Edit</button>
-								<form method="POST" action="?/deleteBudget	Year" use:enhance class="inline">
+								<form method="POST" action="?/deleteBudgetYear" use:enhance class="inline">
 									<input type="hidden" name="id" value={entry._id} />
 									<button class="btn btn-ghost btn-xs text-error">Delete</button>
 								</form>

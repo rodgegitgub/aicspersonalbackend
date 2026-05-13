@@ -1,11 +1,4 @@
 <script lang="ts">
-	// ═══════════════════════════════════════════════════════════════
-	// Modal: Add Office
-	// Type: DaisyUI dialog modal with native showModal()/close()
-	// Fields: Office (text) — sent as "name" to API
-	// Buttons: Cancel (closes dialog), Save (submits form)
-	// ═══════════════════════════════════════════════════════════════
-
 	import { enhance } from "$app/forms";
 
 	let dialog: HTMLDialogElement;

@@ -1,11 +1,4 @@
 <script lang="ts">
-	// ═══════════════════════════════════════════════════════════════
-	// Modal: Add Budget Year
-	// Type: DaisyUI dialog modal with native showModal()/close()
-	// Fields: Title (text), Type (radio: AICS Budget / MAIP Budget), Year (select: 2020-2030)
-	// Buttons: Cancel (closes via form method=dialog), Save (placeholder)
-	// ═══════════════════════════════════════════════════════════════
-
 	import { enhance } from "$app/forms";
 
 	let dialog: HTMLDialogElement;
@@ -27,8 +20,10 @@
 <dialog class="modal" bind:this={dialog} onclose={onClose}>
 	<div class="modal-box">
 		<form method="POST" action="?/createBudgetYear" use:enhance={() => {
-			return async ({ result, update }) => {
+			return async ({ formData, result, update }) => {
+				console.log("Submitted:", Object.fromEntries(formData));
 				if (result.type === "success") {
+					console.log("Created:", result.data?.entry);
 					await update();
 					handleClose();
 				}
