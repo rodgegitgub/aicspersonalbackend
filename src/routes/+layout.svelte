@@ -1,6 +1,5 @@
 <script lang="ts">
 	import "../app.css";
-	import bisligLogo from "$lib/assets/lgulogo-4nDpLY7A.png";
 
 	let { children } = $props();
 </script>
@@ -56,7 +55,13 @@
 			</div>
 
 			<div class="flex-1 flex justify-end">
-				<a href="/"><img src={bisligLogo} alt="Bislig City Logo" class="h-10 w-auto" /></a>
+				<a href="/" class="text-rotate text-primary font-bold leading-[1.5] text-right">
+					<span class="justify-items-end">
+						<span>🌎 AICS SYSTEM</span>
+						<span>BISLIG CITY</span>
+						<span>LGU</span>
+					</span>
+				</a>
 			</div>
 		</div>
 	</nav>

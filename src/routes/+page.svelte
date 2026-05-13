@@ -1,10 +1,13 @@
 <script lang="ts">
 	import AddAicsBudgetModal from "$lib/modals/AddAicsBudget.svelte";
+	import AllocateModal from "$lib/modals/Allocate.svelte";
 
 	let { data } = $props();
 
 	let selectedBudgetYearId = $state("");
 	let showAicsModal = $state(false);
+	let showAllocateModal = $state(false);
+	let allocateBudgetId = $state("");
 
 	let selectedBudgetYear = $derived(
 		data.budgetYears.find((y: { _id: string }) => y._id === selectedBudgetYearId)
@@ -13,6 +16,11 @@
 	let isAics = $derived(selectedBudgetYear?.type === "AICS Budget");
 
 	let aicsEntries = $derived(data.aicsDetails.filter((e: { budget_id: string }) => e.budget_id === selectedBudgetYearId));
+
+	let totalAllocated = $derived(aicsEntries.reduce((sum: number, e: { amount: number }) => sum + (Number(e.amount) || 0), 0));
+
+	const formatCurrency = (n: number) =>
+		new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP", minimumFractionDigits: 2 }).format(n);
 </script>
 
 <div class="flex items-center justify-between">
@@ -38,7 +46,7 @@
 					<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>
 				</div>
 				<div class="stat-title">Main Fund</div>
-				<div class="stat-value text-primary">—</div>
+				<div class="stat-value text-primary">{formatCurrency(totalAllocated)}</div>
 				<div class="stat-actions"><button class="btn btn-primary btn-sm">View Details</button></div>
 			</div>
 			<div class="stat bg-info/10 border border-info/20 rounded-box">
@@ -81,11 +89,10 @@
 					{#each aicsEntries as entry}
 						<tr>
 							<td class="font-mono text-xs">{entry.code}</td>
-							<td class="text-right font-mono">{entry.amount}</td>
+							<td class="text-right font-mono">{formatCurrency(entry.amount)}</td>
 							<td>{entry.description}</td>
 							<td>
-								<button class="btn btn-ghost btn-xs">Edit</button>
-								<button class="btn btn-ghost btn-xs text-error">Delete</button>
+								<button class="btn btn-soft btn-success btn-xs" onclick={() => { allocateBudgetId = entry._id; showAllocateModal = true; }}>Allocate</button>
 							</td>
 						</tr>
 					{/each}
@@ -96,4 +103,6 @@
 </div>
 
 <AddAicsBudgetModal open={showAicsModal} onClose={() => showAicsModal = false} budgetYearId={selectedBudgetYearId} />
+
+<AllocateModal open={showAllocateModal} onClose={() => showAllocateModal = false} budgetId={allocateBudgetId} offices={data.offices} />
 {/if}

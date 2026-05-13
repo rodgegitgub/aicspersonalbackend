@@ -1,11 +1,11 @@
-import { getBudgetYears, getAicsDetails, createAicsDetail } from "$lib/server/db";
+import { getBudgetYears, getAicsDetails, getOffices, createAicsDetail } from "$lib/server/db";
 
 export async function load() {
 	try {
-		const [budgetYears, aicsDetails] = await Promise.all([getBudgetYears(), getAicsDetails()]);
-		return { budgetYears, aicsDetails };
+		const [budgetYears, aicsDetails, offices] = await Promise.all([getBudgetYears(), getAicsDetails(), getOffices()]);
+		return { budgetYears, aicsDetails, offices };
 	} catch (error) {
-		return { budgetYears: [], aicsDetails: [] };
+		return { budgetYears: [], aicsDetails: [], offices: [] };
 	}
 }
 
