@@ -1,4 +1,17 @@
 <script lang="ts">
+	import AddAicsBudgetModal from "$lib/modals/AddAicsBudget.svelte";
+
+	let { data } = $props();
+
+	let selectedBudgetYearId = $state("");
+	let showAicsModal = $state(false);
+
+	let selectedBudgetYear = $derived(
+		data.budgetYears.find((y: { _id: string }) => y._id === selectedBudgetYearId)
+	);
+
+	let isMaip = $derived(selectedBudgetYear?.type === "MAIP Budget");
+
 	const formatCurrency = (amount: number) =>
 		new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP", minimumFractionDigits: 2 }).format(amount);
 
@@ -27,11 +40,22 @@
 	];
 </script>
 
-<h1 class="text-2xl font-bold">Dashboard</h1>
-<p class="text-sm text-base-content/60 mt-1">Placeholder subtitle for future content</p>
+<div class="flex items-center justify-between">
+	<div>
+		<h1 class="text-2xl font-bold">Dashboard</h1>
+		<p class="text-sm text-base-content/60 mt-1">{selectedBudgetYear?.title ?? "Select a budget year"}</p>
+	</div>
+	<select class="select select-bordered w-48" bind:value={selectedBudgetYearId}>
+		<option value="">Select Budget Year</option>
+		{#each data.budgetYears as year}
+			<option value={year._id}>{year.title} — {year.year}</option>
+		{/each}
+	</select>
+</div>
 
+{#if selectedBudgetYear && !isMaip}
 <div class="bg-base-100 border border-base-200 rounded-box shadow-sm mt-6">
-	<div class="px-4 pt-4 pb-2 text-lg font-semibold">AICS Title Placeholder</div>
+	<div class="px-4 pt-4 pb-2 text-lg font-semibold">AICS {selectedBudgetYear.year}</div>
 	<div class="px-4 pb-4">
 		<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
 			<div class="stat bg-base-200/50 rounded-box">
@@ -56,7 +80,7 @@
 <div class="bg-base-100 border border-base-200 rounded-box shadow-sm mt-4">
 	<div class="px-4 pt-4 pb-2 text-lg font-semibold flex items-center justify-between">
 		AICS Budget Entries
-		<button class="btn btn-outline btn-primary btn-sm"><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Add AICS Budget</button>
+		<button class="btn btn-outline btn-primary btn-sm" onclick={() => showAicsModal = true}><svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Add AICS Budget</button>
 	</div>
 	<div class="px-4 pb-4">
 		<div class="overflow-x-auto">
@@ -87,6 +111,10 @@
 	</div>
 </div>
 
+<AddAicsBudgetModal open={showAicsModal} onClose={() => showAicsModal = false} budgetYearId={selectedBudgetYearId} />
+{/if}
+
+{#if selectedBudgetYear && isMaip}
 <div class="bg-base-100 border border-base-200 rounded-box shadow-sm mt-4">
 	<div class="px-4 pt-4 pb-2 text-lg font-semibold">MAIP Title Placeholder</div>
 	<div class="px-4 pb-4">
@@ -141,3 +169,4 @@
 		</div>
 	</div>
 </div>
+{/if}

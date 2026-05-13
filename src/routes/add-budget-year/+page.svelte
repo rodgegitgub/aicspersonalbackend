@@ -1,11 +1,8 @@
 <script lang="ts">
 	import AddBudgetYearModal from "$lib/modals/AddBudgetYear.svelte";
+	import { enhance } from "$app/forms";
 
-	const entries = [
-		{ title: "AICS Regular", type: "Annual", year: 2026 },
-		{ title: "MAIP Supplemental", type: "Supplemental", year: 2026 },
-		{ title: "AICS Emergency", type: "Annual", year: 2025 }
-	];
+	let { data } = $props();
 
 	let showModal = $state(false);
 </script>
@@ -21,7 +18,7 @@
 <div class="bg-base-100 border border-base-200 rounded-box shadow-sm mt-6">
 	<div class="px-4 pb-4">
 		<div class="overflow-x-auto">
-			<table class="table table-sm">
+			<table class="table">
 				<thead>
 					<tr>
 						<th>Title</th>
@@ -31,14 +28,17 @@
 					</tr>
 				</thead>
 				<tbody>
-					{#each entries as entry}
+					{#each data.entries as entry}
 						<tr>
 							<td>{entry.title}</td>
 							<td>{entry.type}</td>
 							<td>{entry.year}</td>
 							<td>
 								<button class="btn btn-ghost btn-xs">Edit</button>
-								<button class="btn btn-ghost btn-xs text-error">Delete</button>
+								<form method="POST" action="?/deleteBudget	Year" use:enhance class="inline">
+									<input type="hidden" name="id" value={entry._id} />
+									<button class="btn btn-ghost btn-xs text-error">Delete</button>
+								</form>
 							</td>
 						</tr>
 					{/each}
