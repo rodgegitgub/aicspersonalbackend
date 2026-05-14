@@ -29,17 +29,34 @@
 </p>
 
 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
-	<div class="stat bg-primary/10 border border-primary/20 rounded-box">
-		<div class="stat-title">Financial</div>
-		<div class="stat-value text-primary text-3xl">₱0</div>
+	<div class="rounded-box border border-base-300 p-5">
+		<div class="text-xs font-medium uppercase tracking-wider text-base-content/50 mb-2">Total Budget</div>
+		<div class="text-2xl font-bold">{formatCurrency(data.totalDebit)}</div>
 	</div>
-	<div class="stat bg-info/10 border border-info/20 rounded-box">
-		<div class="stat-title">Burial</div>
-		<div class="stat-value text-info text-3xl">₱0</div>
+	<div class="rounded-box border border-base-300 p-5">
+		<div class="text-xs font-medium uppercase tracking-wider text-base-content/50 mb-2">Already Distributed</div>
+		<div class="text-2xl font-bold text-base-content/40">₱0.00</div>
 	</div>
-	<div class="stat bg-success/10 border border-success/20 rounded-box">
-		<div class="stat-title">Medical</div>
-		<div class="stat-value text-success text-3xl">₱0</div>
+	<div class="rounded-box border border-base-300 p-5">
+		<div class="text-xs font-medium uppercase tracking-wider text-base-content/50 mb-2">Remaining Balance</div>
+		<div class="text-2xl font-bold text-success">{formatCurrency(data.totalDebit)}</div>
+	</div>
+</div>
+
+<div class="divider my-2"></div>
+
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
+	<div class="rounded-box border border-base-300 p-5">
+		<div class="text-xs font-medium uppercase tracking-wider text-base-content/50 mb-2">Financial</div>
+		<div class="text-2xl font-bold text-base-content/40">₱0.00</div>
+	</div>
+	<div class="rounded-box border border-base-300 p-5">
+		<div class="text-xs font-medium uppercase tracking-wider text-base-content/50 mb-2">Burial</div>
+		<div class="text-2xl font-bold text-base-content/40">₱0.00</div>
+	</div>
+	<div class="rounded-box border border-base-300 p-5">
+		<div class="text-xs font-medium uppercase tracking-wider text-base-content/50 mb-2">Medical</div>
+		<div class="text-2xl font-bold text-base-content/40">₱0.00</div>
 	</div>
 </div>
 
@@ -57,9 +74,7 @@
 						<th>Date</th>
 						<th>Reference</th>
 						<th>Particulars</th>
-						<th class="text-right">Debit (₱)</th>
-						<th class="text-right">Credit (₱)</th>
-						<th class="text-right">Balance (₱)</th>
+						<th class="text-right">Received from {data.selectedBudgetYear ? `${data.selectedBudgetYear.title} ${data.selectedBudgetYear.year}` : '—'} (₱)</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -69,19 +84,9 @@
 							<td class="font-mono text-xs">{alloc.budgetCode}</td>
 							<td>{alloc.description || alloc.budgetDescription}</td>
 							<td class="text-right font-mono">{formatCurrency(alloc.debit)}</td>
-							<td class="text-right font-mono text-base-content/60">—</td>
-							<td class="text-right font-mono font-semibold">{formatCurrency(data.totalDebit)}</td>
 						</tr>
 					{/each}
 				</tbody>
-				<tfoot>
-					<tr class="font-semibold border-t-2 border-base-300">
-						<td colspan="3">Total</td>
-						<td class="text-right font-mono">{formatCurrency(data.totalDebit)}</td>
-						<td class="text-right font-mono text-base-content/60">—</td>
-						<td class="text-right font-mono">{formatCurrency(data.totalDebit)}</td>
-					</tr>
-				</tfoot>
 			</table>
 		</div>
 	</div>
