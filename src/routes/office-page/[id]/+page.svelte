@@ -22,6 +22,21 @@
 	{/if}
 </p>
 
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+	<div class="stat bg-primary/10 border border-primary/20 rounded-box">
+		<div class="stat-title">Financial</div>
+		<div class="stat-value text-primary text-3xl">₱0</div>
+	</div>
+	<div class="stat bg-info/10 border border-info/20 rounded-box">
+		<div class="stat-title">Burial</div>
+		<div class="stat-value text-info text-3xl">₱0</div>
+	</div>
+	<div class="stat bg-success/10 border border-success/20 rounded-box">
+		<div class="stat-title">Medical</div>
+		<div class="stat-value text-success text-3xl">₱0</div>
+	</div>
+</div>
+
 <div class="bg-base-100 border border-base-200 rounded-box shadow-sm">
 	<div class="px-4 pt-4 pb-2 text-lg font-semibold">Allocations</div>
 	<div class="px-4 pb-4">
@@ -32,7 +47,9 @@
 						<th>Date</th>
 						<th>Reference</th>
 						<th>Particulars</th>
-						<th class="text-right">Amount (₱)</th>
+						<th class="text-right">Debit (₱)</th>
+						<th class="text-right">Credit (₱)</th>
+						<th class="text-right">Balance (₱)</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -41,14 +58,18 @@
 							<td class="font-mono text-xs text-base-content/60">{formatDate(alloc.budgetDate)}</td>
 							<td class="font-mono text-xs">{alloc.budgetCode}</td>
 							<td>{alloc.description || alloc.budgetDescription}</td>
-							<td class="text-right font-mono">{formatCurrency(alloc.amount)}</td>
+							<td class="text-right font-mono">{formatCurrency(alloc.debit)}</td>
+							<td class="text-right font-mono text-base-content/60">—</td>
+							<td class="text-right font-mono font-semibold">{formatCurrency(alloc.debit)}</td>
 						</tr>
 					{/each}
 				</tbody>
 				<tfoot>
 					<tr class="font-semibold border-t-2 border-base-300">
 						<td colspan="3">Total</td>
-						<td class="text-right font-mono">{formatCurrency(data.totalAllocated)}</td>
+						<td class="text-right font-mono">{formatCurrency(data.totalDebit)}</td>
+						<td class="text-right font-mono text-base-content/60">—</td>
+						<td class="text-right font-mono">{formatCurrency(data.totalDebit)}</td>
 					</tr>
 				</tfoot>
 			</table>

@@ -2,26 +2,36 @@
 
 ```mermaid
 erDiagram
-    Budget ||--o{ AICS_Adding_of_Budget : "has"
-    AICS_Adding_of_Budget ||--o{ Distribution : "distributes"
+    Budget ||--o{ AICS_Detail : "has"
+    AICS_Detail ||--o{ Office_Distribution : "distributes"
+    Office ||--o{ Office_Distribution : "receives"
 
     Budget {
         ObjectId _id
+        string title
         string type
         number year
     }
 
-    AICS_Adding_of_Budget {
+    AICS_Detail {
         ObjectId _id
         ObjectId budget_id FK
-        number budget_amount
-        string budget_description
+        string code
+        number amount
+        string description
     }
 
-    Distribution {
+    Office {
+        ObjectId _id
+        string name
+    }
+
+    Office_Distribution {
         ObjectId _id
         ObjectId budget_id FK
-        string distribution_office
-        number distribution_amount
+        ObjectId office_id FK
+        number amount
+        string description
+        string createdAt
     }
 ```

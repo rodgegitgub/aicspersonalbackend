@@ -14,7 +14,7 @@ export async function load({ params, url }) {
 	const selectedBudgetYear = budgetYears.find((y: { _id: string }) => y._id === budgetId) || null;
 
 	const officeDistros = officeDistributions as Array<{ budget_id: string; office_id: string; amount: number; description: string; createdAt: string }>;
-	const aicsEntries = aicsDetails as Array<{ _id: string; code: string; description: string; created_at?: string; createdAt?: string; budget_id?: string }>;
+	const aicsEntries = aicsDetails as Array<{ _id: string; code: string; amount: number; description: string; created_at?: string; createdAt?: string; budget_id?: string }>;
 
 	let filteredDistros = officeDistros.filter((d: any) => d.office_id === params.id);
 
@@ -27,15 +27,18 @@ export async function load({ params, url }) {
 
 	const allocations = filteredDistros.map((d: any) => {
 		const entry = aicsEntries.find((e: any) => e._id === d.budget_id);
+		const debit = Number(d.amount) || 0;
 		return {
 			...d,
+			debit,
+			balance: debit,
 			budgetCode: entry?.code || "—",
 			budgetDescription: entry?.description || "—",
 			budgetDate: entry?.created_at || entry?.createdAt || null
 		};
 	});
 
-	const totalAllocated = allocations.reduce((sum: number, a: any) => sum + (Number(a.amount) || 0), 0);
+	const totalDebit = allocations.reduce((sum: number, a: any) => sum + a.debit, 0);
 
-	return { office, allocations, totalAllocated, selectedBudgetYear, budgetId };
+	return { office, allocations, totalDebit, selectedBudgetYear, budgetId };
 }
