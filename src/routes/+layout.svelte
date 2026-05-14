@@ -1,10 +1,19 @@
 <script lang="ts">
 	import "../app.css";
+	import { page } from "$app/stores";
+	import { goto } from "$app/navigation";
 
 	let { children } = $props();
+
+	function logout() {
+		goto("/");
+	}
+
+	let isLoginPage = $derived($page.route.id === "/");
 </script>
 
 <div class="flex flex-col min-h-screen">
+	{#if !isLoginPage}
 	<nav class="navbar bg-base-100 shadow-sm border-b border-base-200 px-4 sticky top-0 z-20">
 		<div class="w-full max-w-[80%] mx-auto flex items-center">
 			<div class="flex-1">
@@ -15,6 +24,10 @@
 						</svg>
 					</button>
 					<ul class="dropdown-content menu menu-lg bg-base-100 rounded-box z-10 w-64 p-2 shadow-sm">
+						<li><a href="/dashboard" class="flex items-center gap-2">
+							<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-5"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 0 1 6 3.75h2.25A2.25 2.25 0 0 1 10.5 6v2.25a2.25 2.25 0 0 1-2.25 2.25H6a2.25 2.25 0 0 1-2.25-2.25V6Zm0 9.75A2.25 2.25 0 0 1 6 13.5h2.25a2.25 2.25 0 0 1 2.25 2.25V18a2.25 2.25 0 0 1-2.25 2.25H6A2.25 2.25 0 0 1 3.75 18v-2.25ZM13.5 6a2.25 2.25 0 0 1 2.25-2.25H18A2.25 2.25 0 0 1 20.25 6v2.25A2.25 2.25 0 0 1 18 10.5h-2.25a2.25 2.25 0 0 1-2.25-2.25V6Zm0 9.75a2.25 2.25 0 0 1 2.25-2.25H18a2.25 2.25 0 0 1 2.25 2.25V18A2.25 2.25 0 0 1 18 20.25h-2.25A2.25 2.25 0 0 1 13.5 18v-2.25Z" /></svg>
+							Dashboard
+						</a></li>
 						<li>
 							<span class="flex items-center gap-2">
 								<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-5">
@@ -43,6 +56,11 @@
 								</a></li>
 							</ul>
 						</li>
+						<li class="menu-divider"></li>
+						<li><button class="flex items-center gap-2 text-error" onclick={logout}>
+							<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-5"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15m3 0 3-3m0 0-3-3m3 3H9" /></svg>
+							Logout
+						</button></li>
 					</ul>
 				</div>
 			</div>
@@ -55,12 +73,13 @@
 			</div>
 
 			<div class="flex-1 flex justify-end">
-				<a href="/">
+				<a href="/dashboard">
 					<img src="/lgulogo.png" alt="Bislig City" class="h-10 w-auto" />
 				</a>
 			</div>
 		</div>
 	</nav>
+	{/if}
 
 	<main class="flex-1 p-6 pb-20">
 		<div class="max-w-[80%] mx-auto">
@@ -68,10 +87,12 @@
 		</div>
 	</main>
 
+	{#if !isLoginPage}
 	<footer class="footer footer-center bg-base-100 border-t border-base-200 p-4 sticky bottom-0 z-20">
 		<div class="max-w-[80%] mx-auto w-full flex items-center justify-between">
 			<p class="text-sm text-base-content/70">© 2026 AICS — Bislig City, Surigao del Sur</p>
 			<p class="text-sm text-base-content/70">Assistance to Individuals in Crisis Situations</p>
 		</div>
 	</footer>
+	{/if}
 </div>

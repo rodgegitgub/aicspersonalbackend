@@ -1,6 +1,7 @@
 const API_BASE = "http://192.168.3.250:2036/aics-sys/api/budget";
 const OFFICE_API_BASE = "http://192.168.3.250:2036/aics-sys/api/office";
 const AICS_DETAILS_API_BASE = "http://192.168.3.250:2036/aics-sys/api/budgetAicsDetails";
+const OFFICE_DISTRIBUTION_API_BASE = "http://192.168.3.250:2036/aics-sys/api/officeDistribution";
 
 // ═══════════════════════════════════════════════════════════════
 // /budget — Budget Years
@@ -118,6 +119,108 @@ const AICS_DETAILS_API_BASE = "http://192.168.3.250:2036/aics-sys/api/budgetAics
 			body: JSON.stringify(data)
 		});
 		if (!response.ok) throw new Error(`Failed to create office: ${response.status}`);
+		const result = await response.json();
+		return result.data;
+	}
+
+	// ═══════════════════════════════════════════════════════════════
+	// Function: deleteOffice
+	// Purpose: Delete an office record by ID
+	// Params: id (string)
+	// Endpoint: DELETE /office/{id}
+	// ═══════════════════════════════════════════════════════════════
+	export async function deleteOffice(id: string) {
+		const response = await fetch(`${OFFICE_API_BASE}/${id}`, {
+			method: "DELETE"
+		});
+		if (!response.ok) throw new Error(`Failed to delete office: ${response.status}`);
+		const result = await response.json();
+		return result.data;
+	}
+
+// ═══════════════════════════════════════════════════════════════
+// Clear all — Temporary bulk delete functions
+// ═══════════════════════════════════════════════════════════════
+
+	// ═══════════════════════════════════════════════════════════════
+	// Function: clearBudgetYears
+	// Purpose: Delete all budget year records
+	// Endpoint: GET + DELETE /budget/{id} for each
+	// ═══════════════════════════════════════════════════════════════
+	export async function clearBudgetYears() {
+		const items = await getBudgetYears();
+		for (const item of items) {
+			await deleteBudgetYear(item._id);
+		}
+		return items.length;
+	}
+
+	// ═══════════════════════════════════════════════════════════════
+	// Function: clearAicsDetails
+	// Purpose: Delete all AICS detail records
+	// Endpoint: GET + DELETE /budgetAicsDetails/{id} for each
+	// ═══════════════════════════════════════════════════════════════
+	export async function deleteAicsDetail(id: string) {
+		const response = await fetch(`${AICS_DETAILS_API_BASE}/${id}`, {
+			method: "DELETE"
+		});
+		if (!response.ok) throw new Error(`Failed to delete AICS detail: ${response.status}`);
+		const result = await response.json();
+		return result.data;
+	}
+
+	export async function clearAicsDetails() {
+		const items = await getAicsDetails();
+		for (const item of items) {
+			await deleteAicsDetail(item._id);
+		}
+		return items.length;
+	}
+
+	// ═══════════════════════════════════════════════════════════════
+	// Function: clearOffices
+	// Purpose: Delete all office records
+	// Endpoint: GET + DELETE /office/{id} for each
+	// ═══════════════════════════════════════════════════════════════
+	export async function clearOffices() {
+		const items = await getOffices();
+		for (const item of items) {
+			await deleteOffice(item._id);
+		}
+		return items.length;
+	}
+
+// ═══════════════════════════════════════════════════════════════
+// /officeDistribution — Office Allocations
+// ═══════════════════════════════════════════════════════════════
+
+	// ═══════════════════════════════════════════════════════════════
+	// Function: getOfficeDistributions
+	// Purpose: Fetch all office distribution records from the API
+	// Returns: Array of office distribution objects
+	// Endpoint: GET /officeDistribution
+	// ═══════════════════════════════════════════════════════════════
+	export async function getOfficeDistributions() {
+		const response = await fetch(OFFICE_DISTRIBUTION_API_BASE);
+		if (!response.ok) throw new Error(`Failed to fetch office distributions: ${response.status}`);
+		const result = await response.json();
+		return result.data;
+	}
+
+	// ═══════════════════════════════════════════════════════════════
+	// Function: createOfficeDistribution
+	// Purpose: Create a new office distribution record
+	// Params: { budget_id: string, office_id: string, amount: number, description?: string }
+	// Returns: Created distribution object
+	// Endpoint: POST /officeDistribution
+	// ═══════════════════════════════════════════════════════════════
+	export async function createOfficeDistribution(data: { budget_id: string; office_id: string; amount: number; description?: string }) {
+		const response = await fetch(OFFICE_DISTRIBUTION_API_BASE, {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify(data)
+		});
+		if (!response.ok) throw new Error(`Failed to create office distribution: ${response.status}`);
 		const result = await response.json();
 		return result.data;
 	}

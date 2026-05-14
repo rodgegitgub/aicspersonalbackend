@@ -59,7 +59,7 @@
 			<div class="form-control mb-3">
 				<label class="label" for="year-select"><span class="label-text">Year</span></label>
 				<select id="year-select" name="year" class="select select-bordered w-full" required>
-					{#each Array.from({ length: 11 }, (_, i) => 2020 + i) as year}
+					{#each Array.from({ length: 5 }, (_, i) => new Date().getFullYear() + i) as year}
 						<option value={year}>{year}</option>
 					{/each}
 				</select>
