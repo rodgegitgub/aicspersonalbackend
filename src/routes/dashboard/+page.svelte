@@ -5,6 +5,7 @@
 	import { invalidateAll } from "$app/navigation";
 	import AddAicsBudgetModal from "$lib/modals/AddAicsBudget.svelte";
 	import AllocateModal from "$lib/modals/Allocate.svelte";
+	import OfficeLedger from "$lib/modals/OfficeLedger.svelte";
 	import SelectBudgetYear from "$lib/modals/SelectBudgetYear.svelte";
 
 	let { data } = $props();
@@ -13,6 +14,8 @@
 	let showAicsModal = $state(false);
 	let showAllocateModal = $state(false);
 	let allocateBudgetId = $state("");
+	let showOfficeLedger = $state(false);
+	let officeLedgerEntry = $state<any>(null);
 	let showSelectModal = $state(!selectedBudgetYearId);
 
 	let selectedBudgetYear = $derived(
@@ -131,7 +134,7 @@
 					{#each ledgerEntries as { entry, credit, balance }}
 						<tr>
 							<td class="font-mono text-xs text-base-content/60">{formatDate(entry.created_at ?? entry.createdAt)}</td>
-							<td class="font-mono text-xs">{entry.code}</td>
+							<td class="font-mono text-xs"><button class="link link-hover" onclick={() => { officeLedgerEntry = entry; showOfficeLedger = true; }}>{entry.code}</button></td>
 							<td>{entry.description}</td>
 							<td class="text-right font-mono">{formatCurrency(entry.amount)}</td>
 							<td class="text-right font-mono cursor-pointer hover:text-info transition-colors {credit > 0 ? 'font-semibold' : 'text-base-content/60'}" onclick={() => { allocateBudgetId = entry._id; showAllocateModal = true; }}>{credit > 0 ? formatCurrency(credit) : '—'}</td>
@@ -155,6 +158,8 @@
 <AddAicsBudgetModal open={showAicsModal} onClose={() => showAicsModal = false} budgetYearId={selectedBudgetYearId} />
 
 <AllocateModal open={showAllocateModal} onClose={() => showAllocateModal = false} budgetId={allocateBudgetId} offices={data.offices} remainingBalance={selectedEntryBalance} />
+
+<OfficeLedger open={showOfficeLedger} onClose={() => showOfficeLedger = false} entry={officeLedgerEntry} officeDistributions={data.officeDistributions} offices={data.offices} />
 {/if}
 
 <!-- clear buttons removed -->

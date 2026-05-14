@@ -2,10 +2,12 @@
 	import { enhance } from "$app/forms";
 
 	let dialog: HTMLDialogElement;
+	let amountInput: string = $state("");
 
 	let { open, onClose, budgetId, offices, remainingBalance }: { open: boolean; onClose: () => void; budgetId: string; offices: Array<{ _id: string; name: string }>; remainingBalance: number | null } = $props();
 
 	let exhausted = $derived(remainingBalance !== null && remainingBalance <= 0);
+	let exceeded = $derived(remainingBalance !== null && Number(amountInput) > remainingBalance);
 
 	const handleClose = () => {
 		dialog?.close();
@@ -14,6 +16,7 @@
 
 	$effect(() => {
 		if (open && dialog) {
+			amountInput = "";
 			dialog.showModal();
 		}
 	});
@@ -46,6 +49,10 @@
 				<div class="alert alert-warning mb-4 text-sm">This budget entry has been fully allocated (balance is 0).</div>
 			{/if}
 
+			{#if exceeded}
+				<div class="alert alert-error mb-4 text-sm">Amount exceeds remaining balance of {new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP", minimumFractionDigits: 2 }).format(remainingBalance ?? 0)}.</div>
+			{/if}
+
 			<input type="hidden" name="budget_id" value={budgetId} />
 
 			<div class="form-control mb-3">
@@ -60,17 +67,17 @@
 
 			<div class="form-control mb-3">
 				<label class="label" for="amount-input"><span class="label-text">Amount</span></label>
-				<input id="amount-input" name="amount" type="number" class="input input-bordered w-full" required />
+				<input id="amount-input" name="amount" type="number" class="input input-bordered w-full" required bind:value={amountInput} />
 			</div>
 
 			<div class="form-control mb-3">
 				<label class="label" for="description-input"><span class="label-text">Description</span></label>
-				<textarea id="description-input" name="description" class="textarea textarea-bordered w-full" rows="3"></textarea>
+				<textarea id="description-input" name="description" class="textarea textarea-bordered w-full" rows="3" required></textarea>
 			</div>
 
 			<div class="modal-action">
 				<button type="button" class="btn" onclick={handleClose}>Cancel</button>
-				<button type="submit" class="btn btn-primary hover:text-white" disabled={exhausted}>Save</button>
+				<button type="submit" class="btn btn-primary hover:text-white" disabled={exhausted || exceeded}>Save</button>
 			</div>
 		</form>
 	</div>

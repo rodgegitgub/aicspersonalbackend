@@ -74,6 +74,7 @@ export const actions = {
 				.reduce((sum: number, d: any) => sum + (Number(d.amount) || 0), 0);
 			const balance = (Number(entry.amount) || 0) - totalCredit;
 			if (balance <= 0) return { success: false, error: "This budget entry is fully allocated (balance is 0)." };
+			if (amount > balance) return { success: false, error: `Amount exceeds remaining balance of ₱${balance.toFixed(2)}.` };
 			const result = await createOfficeDistribution({ budget_id, office_id, amount, description });
 			return { success: true, entry: result };
 		} catch (error) {
