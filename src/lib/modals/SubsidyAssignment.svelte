@@ -3,7 +3,13 @@
 	let subsidyType: string = $state("");
 	let amountInput: string = $state("");
 
-	let { open, onClose, onSave, officeId, budgetId }: { open: boolean; onClose: () => void; onSave: (data: { subsidyType: string; amount: number; officeId: string; budgetId: string }) => void; officeId: string; budgetId: string } = $props();
+	let { open, onClose, onSave, officeId, budgetId, remainingBalance }: { open: boolean; onClose: () => void; onSave: (data: { subsidyType: string; amount: number; officeId: string; budgetId: string }) => void; officeId: string; budgetId: string; remainingBalance: number } = $props();
+
+	let amount = $derived(Number(amountInput) || 0);
+	let exceedsBalance = $derived(amount > remainingBalance);
+
+	const formatCurrency = (n: number) =>
+		new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP", minimumFractionDigits: 2 }).format(n);
 
 	const handleClose = () => {
 		dialog?.close();
@@ -49,6 +55,15 @@
 			<input type="hidden" value={officeId} />
 			<input type="hidden" value={budgetId} />
 
+			<div class="text-sm text-base-content/60 mb-4">Remaining Balance: <span class="font-semibold font-mono">{formatCurrency(remainingBalance)}</span></div>
+
+			{#if exceedsBalance}
+				<div class="alert alert-error mb-4 text-sm">
+					<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+					Amount exceeds remaining balance of {formatCurrency(remainingBalance)}.
+				</div>
+			{/if}
+
 			<div class="form-control mb-4">
 				<label class="label" for="subsidy-select">
 					<span class="label-text font-medium">
@@ -80,7 +95,7 @@
 
 		<div class="border-t border-base-200 px-6 py-4 flex justify-end gap-2">
 			<button type="button" class="btn btn-outline btn-primary" onclick={handleClose}>Cancel</button>
-			<button type="button" class="btn btn-primary" onclick={handleSave} disabled={!subsidyType || !amountInput}>Save</button>
+			<button type="button" class="btn btn-primary" onclick={handleSave} disabled={!subsidyType || !amountInput || exceedsBalance}>Save</button>
 		</div>
 	</div>
 </dialog>

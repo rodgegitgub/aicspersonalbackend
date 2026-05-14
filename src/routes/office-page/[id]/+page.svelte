@@ -10,11 +10,14 @@
 	let distributions = $state<Array<{ subsidyType: string; amount: number; officeId: string; budgetId: string }>>([]);
 
 	let loaded = $state(false);
+	let storageKey = $derived(`distributions_${data.office?._id}_${data.budgetId}`);
 
 	$effect(() => {
-		if (!loaded && typeof localStorage !== "undefined") {
+		loaded = false;
+		distributions = [];
+		if (typeof localStorage !== "undefined") {
 			try {
-				const stored = localStorage.getItem(`distributions_${data.office?._id}`);
+				const stored = localStorage.getItem(storageKey);
 				if (stored) distributions = JSON.parse(stored);
 			} catch {}
 			loaded = true;
@@ -22,9 +25,9 @@
 	});
 
 	$effect(() => {
-		if (loaded && typeof localStorage !== "undefined") {
+		if (loaded) {
 			try {
-				localStorage.setItem(`distributions_${data.office?._id}`, JSON.stringify(distributions));
+				localStorage.setItem(storageKey, JSON.stringify(distributions));
 			} catch {}
 		}
 	});
@@ -101,7 +104,7 @@
 </div>
 
 <div class="flex justify-end mb-6">
-	<button class="btn btn-primary" onclick={() => showSubsidy = true}><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-5"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15" /></svg>Distribute Budget</button>
+	<button class="btn btn-primary" onclick={() => showSubsidy = true} disabled={remainingBalance <= 0}><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-5"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15" /></svg>Distribute Budget</button>
 </div>
 
 <div class="bg-base-100 border border-base-200 rounded-box shadow-sm">
@@ -169,4 +172,4 @@
 	<h1 class="text-3xl font-bold text-error">Office not found</h1>
 {/if}
 
-<SubsidyAssignment open={showSubsidy} onClose={() => showSubsidy = false} onSave={onSave} officeId={data.office._id} budgetId={budgetId} />
+<SubsidyAssignment open={showSubsidy} onClose={() => showSubsidy = false} onSave={onSave} officeId={data.office._id} budgetId={budgetId} remainingBalance={remainingBalance} />

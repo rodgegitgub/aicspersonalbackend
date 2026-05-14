@@ -146,7 +146,7 @@
 							<td>{entry.description}</td>
 							<td class="text-right font-mono">{formatCurrency(entry.amount)}</td>
 							<td class="text-right font-mono {credit > 0 ? 'font-semibold' : 'text-base-content/60'}">{credit > 0 ? formatCurrency(credit) : '—'}</td>
-							<td class="text-right font-mono font-semibold link link-primary link-hover" onclick={() => { allocateBudgetId = entry._id; showAllocateModal = true; }}>{formatCurrency(balance)}</td>
+							<td class="text-right font-mono font-semibold link link-primary link-hover {balance === 0 ? 'text-error' : ''}" onclick={() => { allocateBudgetId = entry._id; showAllocateModal = true; }}>{formatCurrency(balance)}</td>
 						</tr>
 					{/each}
 				</tbody>
@@ -162,6 +162,8 @@
 		</div>
 	</div>
 </div>
+
+<a href="/sample-report?budgetId={selectedBudgetYearId}" class="btn btn-outline btn-primary mt-4">Sample Report</a>
 
 <AddAicsBudgetModal open={showAicsModal} onClose={() => showAicsModal = false} budgetYearId={selectedBudgetYearId} />
 
