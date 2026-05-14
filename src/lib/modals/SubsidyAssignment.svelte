@@ -3,7 +3,7 @@
 	let subsidyType: string = $state("");
 	let amountInput: string = $state("");
 
-	let { open, onClose, officeId, budgetId }: { open: boolean; onClose: () => void; officeId: string; budgetId: string } = $props();
+	let { open, onClose, onSave, officeId, budgetId }: { open: boolean; onClose: () => void; onSave: (data: { subsidyType: string; amount: number; officeId: string; budgetId: string }) => void; officeId: string; budgetId: string } = $props();
 
 	const handleClose = () => {
 		dialog?.close();
@@ -21,11 +21,12 @@
 	function handleSave() {
 		const data = {
 			subsidyType,
-			amount: amountInput,
+			amount: Number(amountInput) || 0,
 			officeId,
 			budgetId
 		};
 		console.log("Subsidy Assignment data:", data);
+		onSave(data);
 		handleClose();
 	}
 </script>

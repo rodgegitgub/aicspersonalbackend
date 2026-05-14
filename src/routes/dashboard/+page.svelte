@@ -7,6 +7,7 @@
 	import AllocateModal from "$lib/modals/Allocate.svelte";
 	import OfficeLedger from "$lib/modals/OfficeLedger.svelte";
 	import SelectBudgetYear from "$lib/modals/SelectBudgetYear.svelte";
+	import LedgerReport from "$lib/modals/LedgerReport.svelte";
 
 	let { data } = $props();
 
@@ -17,6 +18,7 @@
 	let showOfficeLedger = $state(false);
 	let officeLedgerEntry = $state<any>(null);
 	let showSelectModal = $state(!selectedBudgetYearId);
+	let showLedgerReport = $state(false);
 
 	let selectedBudgetYear = $derived(
 		data.budgetYears.find((y: { _id: string }) => y._id === selectedBudgetYearId)
@@ -27,7 +29,7 @@
 	let aicsEntries = $derived(data.aicsDetails.filter((e: { budget_id: string }) => e.budget_id === selectedBudgetYearId));
 
 	let creditByBudgetId = $derived(
-		data.officeDistributions.reduce<Record<string, number>>((map, d: { budget_id: string; amount: number }) => {
+		filteredDistributions.reduce<Record<string, number>>((map, d: { budget_id: string; amount: number }) => {
 			map[d.budget_id] = (map[d.budget_id] || 0) + (Number(d.amount) || 0);
 			return map;
 		}, {})
@@ -40,6 +42,12 @@
 	);
 
 	let totalAllocated = $derived(aicsEntries.reduce((sum: number, e: { amount: number }) => sum + (Number(e.amount) || 0), 0));
+
+	let aicsEntryIds = $derived(new Set(aicsEntries.map((e: any) => e._id)));
+
+	let filteredDistributions = $derived(
+		data.officeDistributions.filter((d: any) => aicsEntryIds.has(d.budget_id))
+	);
 
 	let ledgerEntries = $derived(aicsEntries.map((entry: any) => {
 		const credit = creditByBudgetId[entry._id] || 0;
@@ -90,7 +98,7 @@
 				</div>
 				<div class="stat-title">Main Fund</div>
 				<div class="stat-value text-primary">{formatCurrency(totalAllocated)}</div>
-				<div class="stat-actions"><button class="btn btn-primary btn-sm">View Details</button></div>
+				<div class="stat-actions"><button class="btn btn-primary btn-sm" onclick={() => showLedgerReport = true}>View Details</button></div>
 			</div>
 			<div class="stat bg-info/10 border border-info/20 rounded-box">
 				<div class="stat-figure text-info">
@@ -98,7 +106,7 @@
 				</div>
 				<div class="stat-title">Allocated Funds</div>
 				<div class="stat-value text-info">{formatCurrency(totalCredit)}</div>
-				<div class="stat-actions"><a href="/allocated-funds?title={encodeURIComponent(selectedBudgetYear.title)}&year={selectedBudgetYear.year}" class="btn btn-info btn-sm">View Breakdown</a></div>
+				<div class="stat-actions"></div>
 			</div>
 			<div class="stat bg-success/10 border border-success/20 rounded-box">
 				<div class="stat-figure text-success">
@@ -106,7 +114,7 @@
 				</div>
 				<div class="stat-title">Remaining</div>
 				<div class="stat-value text-success">{formatCurrency(totalBalance)}</div>
-				<div class="stat-actions"><button class="btn btn-success btn-sm">Allocate Funds</button></div>
+				<div class="stat-actions"></div>
 			</div>
 		</div>
 	</div>
@@ -137,8 +145,8 @@
 							<td class="font-mono text-xs"><button class="link link-hover" onclick={() => { officeLedgerEntry = entry; showOfficeLedger = true; }}>{entry.code}</button></td>
 							<td>{entry.description}</td>
 							<td class="text-right font-mono">{formatCurrency(entry.amount)}</td>
-							<td class="text-right font-mono cursor-pointer hover:text-info transition-colors {credit > 0 ? 'font-semibold' : 'text-base-content/60'}" onclick={() => { allocateBudgetId = entry._id; showAllocateModal = true; }}>{credit > 0 ? formatCurrency(credit) : '—'}</td>
-							<td class="text-right font-mono font-semibold">{formatCurrency(balance)}</td>
+							<td class="text-right font-mono {credit > 0 ? 'font-semibold' : 'text-base-content/60'}">{credit > 0 ? formatCurrency(credit) : '—'}</td>
+							<td class="text-right font-mono font-semibold link link-primary link-hover" onclick={() => { allocateBudgetId = entry._id; showAllocateModal = true; }}>{formatCurrency(balance)}</td>
 						</tr>
 					{/each}
 				</tbody>
@@ -160,6 +168,18 @@
 <AllocateModal open={showAllocateModal} onClose={() => showAllocateModal = false} budgetId={allocateBudgetId} offices={data.offices} remainingBalance={selectedEntryBalance} />
 
 <OfficeLedger open={showOfficeLedger} onClose={() => showOfficeLedger = false} entry={officeLedgerEntry} officeDistributions={data.officeDistributions} offices={data.offices} />
+
+<LedgerReport
+	open={showLedgerReport}
+	onClose={() => showLedgerReport = false}
+	budgetYear={selectedBudgetYear}
+	aicsEntries={aicsEntries}
+	officeDistributions={filteredDistributions}
+	offices={data.offices}
+	totalDebit={totalDebit}
+	totalCredit={totalCredit}
+	totalBalance={totalBalance}
+/>
 {/if}
 
 <!-- clear buttons removed -->
