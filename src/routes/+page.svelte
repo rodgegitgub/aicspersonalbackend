@@ -43,7 +43,7 @@
 		<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
 			<div class="stat bg-primary/10 border border-primary/20 rounded-box">
 				<div class="stat-figure text-primary">
-					<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" /></svg>
+					<span class="text-3xl font-bold">₱</span>
 				</div>
 				<div class="stat-title">Main Fund</div>
 				<div class="stat-value text-primary">{formatCurrency(totalAllocated)}</div>
@@ -55,7 +55,7 @@
 				</div>
 				<div class="stat-title">Allocated Funds</div>
 				<div class="stat-value text-info">—</div>
-				<div class="stat-actions"><button class="btn btn-info btn-sm">View Breakdown</button></div>
+				<div class="stat-actions"><a href="/allocated-funds?title={encodeURIComponent(selectedBudgetYear.title)}&year={selectedBudgetYear.year}" class="btn btn-info btn-sm">View Breakdown</a></div>
 			</div>
 			<div class="stat bg-success/10 border border-success/20 rounded-box">
 				<div class="stat-figure text-success">

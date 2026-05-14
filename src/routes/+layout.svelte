@@ -55,12 +55,8 @@
 			</div>
 
 			<div class="flex-1 flex justify-end">
-				<a href="/" class="text-rotate text-primary font-bold leading-[1.5] text-right">
-					<span class="justify-items-end">
-						<span>🌎 AICS SYSTEM</span>
-						<span>BISLIG CITY</span>
-						<span>LGU</span>
-					</span>
+				<a href="/">
+					<img src="/lgulogo.png" alt="Bislig City" class="h-10 w-auto" />
 				</a>
 			</div>
 		</div>
