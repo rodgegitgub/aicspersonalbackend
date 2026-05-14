@@ -1,14 +1,15 @@
-import { getBudgetYears, getAicsDetails, getOffices, getOfficeDistributions } from "$lib/server/db";
+import { getBudgetYears, getAicsDetails, getOffices, getOfficeDistributions, getSubsidies } from "$lib/server/db";
 
 export async function load({ url }) {
 	const budgetId = url.searchParams.get("budgetId") || "";
 
 	try {
-		const [budgetYears, aicsDetails, offices, officeDistributions] = await Promise.all([
+		const [budgetYears, aicsDetails, offices, officeDistributions, subsidies] = await Promise.all([
 			getBudgetYears(),
 			getAicsDetails(),
 			getOffices(),
-			getOfficeDistributions()
+			getOfficeDistributions(),
+			getSubsidies()
 		]);
 
 		const budgetYear = budgetYears.find((y: any) => y._id === budgetId) || null;
@@ -20,10 +21,13 @@ export async function load({ url }) {
 		const totalDebit = aicsEntries.reduce((s: number, e: any) => s + (Number(e.amount) || 0), 0);
 		const totalCredit = filteredDistributions.reduce((s: number, d: any) => s + (Number(d.amount) || 0), 0);
 
+		const filteredSubsidies = subsidies.filter((s: any) => !budgetId || s.budgetId === budgetId);
+
 		return {
 			budgetYear,
 			aicsEntries,
 			distributions: filteredDistributions,
+			subsidies: filteredSubsidies,
 			offices,
 			totalDebit,
 			totalCredit,

@@ -15,9 +15,14 @@
 
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
 	{#each data.offices as office}
-		<a href="/office-page/{office._id}?budgetId={budgetId}" class="btn btn-outline btn-primary h-24 text-lg font-semibold flex flex-col items-center justify-center gap-1 border-2 hover:text-white">
+		<a href="/office-page/{office._id}?budgetId={budgetId}" class="btn btn-outline btn-primary h-auto min-h-24 text-lg font-semibold flex flex-col items-center justify-center gap-1 border-2 hover:text-white py-3">
 			<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-8"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21" /></svg>
 			{office.name}
+			<div class="flex gap-2 text-xs font-normal">
+				{#if office.financial}<span class="badge badge-primary badge-sm">Financial</span>{/if}
+				{#if office.burial}<span class="badge badge-info badge-sm">Burial</span>{/if}
+				{#if office.medical}<span class="badge badge-success badge-sm">Medical</span>{/if}
+			</div>
 		</a>
 	{/each}
 </div>

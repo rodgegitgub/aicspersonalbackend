@@ -1,0 +1,28 @@
+import { getBudgetYears, getOffices, getSubsidies } from "$lib/server/db";
+
+export async function load({ url }) {
+	const budgetId = url.searchParams.get("budgetId") || "";
+	const officeId = url.searchParams.get("officeId") || "";
+	const type = url.searchParams.get("type") || "";
+
+	try {
+		const [budgetYears, offices, subsidies] = await Promise.all([
+			getBudgetYears(),
+			getOffices(),
+			getSubsidies()
+		]);
+
+		const budgetYear = budgetYears.find((y: any) => y._id === budgetId) || null;
+		const office = offices.find((o: any) => o._id === officeId) || null;
+
+		const filteredSubsidies = subsidies.filter(
+			(s: any) => s.subsidyType === type && s.officeId === officeId && (!budgetId || s.budgetId === budgetId)
+		);
+
+		const totalAmount = filteredSubsidies.reduce((sum: number, s: any) => sum + (Number(s.amount) || 0), 0);
+
+		return { budgetYear, office, type, subsidies: filteredSubsidies, totalAmount };
+	} catch (error) {
+		return { budgetYear: null, office: null, type, subsidies: [], totalAmount: 0 };
+	}
+}

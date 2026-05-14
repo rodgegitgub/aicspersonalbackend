@@ -1,21 +1,13 @@
 <script lang="ts">
 	let { data } = $props();
 
-	let subsidyAssignments = $state<Record<string, Array<{ subsidyType: string; amount: number }>>>({});
-
-	$effect(() => {
-		if (typeof localStorage !== "undefined") {
-			const result: Record<string, Array<{ subsidyType: string; amount: number }>> = {};
-			for (const office of data.offices) {
-				const key = `distributions_${office._id}_${data.budgetId}`;
-				try {
-					const stored = localStorage.getItem(key);
-					if (stored) result[office._id] = JSON.parse(stored);
-				} catch {}
-			}
-			subsidyAssignments = result;
-		}
-	});
+	let subsidyAssignments = $derived<Record<string, Array<{ subsidyType: string; amount: number }>>>(
+		data.subsidies.reduce((m: any, s: any) => {
+			if (!m[s.officeId]) m[s.officeId] = [];
+			m[s.officeId].push(s);
+			return m;
+		}, {} as Record<string, Array<{ subsidyType: string; amount: number }>>)
+	);
 
 	const fmt = (n: number) =>
 		new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP", minimumFractionDigits: 2 }).format(n);

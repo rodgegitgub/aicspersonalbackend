@@ -1,7 +1,8 @@
-const API_BASE = "http://192.168.3.250:2036/aics-sys/api/budget";
-const OFFICE_API_BASE = "http://192.168.3.250:2036/aics-sys/api/office";
-const AICS_DETAILS_API_BASE = "http://192.168.3.250:2036/aics-sys/api/budgetAicsDetails";
-const OFFICE_DISTRIBUTION_API_BASE = "http://192.168.3.250:2036/aics-sys/api/officeDistribution";
+const API_BASE = "http://localhost:2036/aics-sys/api/budget";
+const OFFICE_API_BASE = "http://localhost:2036/aics-sys/api/office";
+const AICS_DETAILS_API_BASE = "http://localhost:2036/aics-sys/api/budgetAicsDetails";
+const OFFICE_DISTRIBUTION_API_BASE = "http://localhost:2036/aics-sys/api/officeDistribution";
+const SUBSIDY_API_BASE = "http://localhost:2036/aics-sys/api/subsidy";
 
 // ═══════════════════════════════════════════════════════════════
 // /budget — Budget Years
@@ -112,7 +113,7 @@ const OFFICE_DISTRIBUTION_API_BASE = "http://192.168.3.250:2036/aics-sys/api/off
 	// Returns: Created office object
 	// Endpoint: POST /office
 	// ═══════════════════════════════════════════════════════════════
-	export async function createOffice(data: { name: string }) {
+	export async function createOffice(data: { name: string; financial?: boolean; burial?: boolean; medical?: boolean }) {
 		const response = await fetch(OFFICE_API_BASE, {
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
@@ -221,6 +222,56 @@ const OFFICE_DISTRIBUTION_API_BASE = "http://192.168.3.250:2036/aics-sys/api/off
 			body: JSON.stringify(data)
 		});
 		if (!response.ok) throw new Error(`Failed to create office distribution: ${response.status}`);
+		const result = await response.json();
+		return result.data;
+	}
+
+// ═══════════════════════════════════════════════════════════════
+// /subsidy — Subsidy Assignments
+// ═══════════════════════════════════════════════════════════════
+
+	// ═══════════════════════════════════════════════════════════════
+	// Function: getSubsidies
+	// Purpose: Fetch all subsidy records from the API
+	// Returns: Array of subsidy objects
+	// Endpoint: GET /subsidy
+	// ═══════════════════════════════════════════════════════════════
+	export async function getSubsidies() {
+		const response = await fetch(SUBSIDY_API_BASE);
+		if (!response.ok) throw new Error(`Failed to fetch subsidies: ${response.status}`);
+		const result = await response.json();
+		return result.data;
+	}
+
+	// ═══════════════════════════════════════════════════════════════
+	// Function: createSubsidy
+	// Purpose: Create a new subsidy record
+	// Params: { subsidyType: string, amount: number, officeId: string, budgetId: string }
+	// Returns: Created subsidy object
+	// Endpoint: POST /subsidy
+	// ═══════════════════════════════════════════════════════════════
+	export async function createSubsidy(data: { subsidyType: string; amount: number; officeId: string; budgetId: string }) {
+		const response = await fetch(SUBSIDY_API_BASE, {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify(data)
+		});
+		if (!response.ok) throw new Error(`Failed to create subsidy: ${response.status}`);
+		const result = await response.json();
+		return result.data;
+	}
+
+	// ═══════════════════════════════════════════════════════════════
+	// Function: deleteSubsidy
+	// Purpose: Delete a subsidy record by ID
+	// Params: id (string)
+	// Endpoint: DELETE /subsidy/{id}
+	// ═══════════════════════════════════════════════════════════════
+	export async function deleteSubsidy(id: string) {
+		const response = await fetch(`${SUBSIDY_API_BASE}/${id}`, {
+			method: "DELETE"
+		});
+		if (!response.ok) throw new Error(`Failed to delete subsidy: ${response.status}`);
 		const result = await response.json();
 		return result.data;
 	}

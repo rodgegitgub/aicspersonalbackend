@@ -23,6 +23,9 @@
 				<thead>
 					<tr>
 						<th>Office</th>
+						<th class="text-center">Financial</th>
+						<th class="text-center">Burial</th>
+						<th class="text-center">Medical</th>
 						<th>Actions</th>
 					</tr>
 				</thead>
@@ -30,6 +33,9 @@
 					{#each data.entries as entry}
 						<tr>
 							<td>{entry.name}</td>
+							<td class="text-center">{entry.financial ? '✓' : '—'}</td>
+							<td class="text-center">{entry.burial ? '✓' : '—'}</td>
+							<td class="text-center">{entry.medical ? '✓' : '—'}</td>
 							<td>
 								<button class="btn btn-ghost btn-xs">Edit</button>
 								<button class="btn btn-ghost btn-xs text-error">Delete</button>

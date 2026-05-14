@@ -5,6 +5,10 @@
 
 	let { open, onClose }: { open: boolean; onClose: () => void } = $props();
 
+	let financial = $state(false);
+	let burial = $state(false);
+	let medical = $state(false);
+
 	const handleClose = () => {
 		dialog?.close();
 		onClose();
@@ -12,6 +16,9 @@
 
 	$effect(() => {
 		if (open && dialog) {
+			financial = false;
+			burial = false;
+			medical = false;
 			dialog.showModal();
 		}
 	});
@@ -38,6 +45,27 @@
 			<div class="form-control mb-3">
 				<label class="label" for="name-input"><span class="label-text">Office</span></label>
 				<input id="name-input" name="name" type="text" class="input input-bordered w-full" required />
+			</div>
+
+			<div class="mb-4">
+				<span class="label-text font-medium mb-2 block">Subsidy Types</span>
+				<div class="flex flex-col gap-2">
+					<label class="flex items-center gap-3 cursor-pointer">
+						<input type="checkbox" name="financial" value="true" class="checkbox checkbox-primary" bind:checked={financial} />
+						<input type="hidden" name="financial" value="false" />
+						<span class="text-sm">Financial</span>
+					</label>
+					<label class="flex items-center gap-3 cursor-pointer">
+						<input type="checkbox" name="burial" value="true" class="checkbox checkbox-info" bind:checked={burial} />
+						<input type="hidden" name="burial" value="false" />
+						<span class="text-sm">Burial</span>
+					</label>
+					<label class="flex items-center gap-3 cursor-pointer">
+						<input type="checkbox" name="medical" value="true" class="checkbox checkbox-success" bind:checked={medical} />
+						<input type="hidden" name="medical" value="false" />
+						<span class="text-sm">Medical</span>
+					</label>
+				</div>
 			</div>
 
 			<div class="modal-action">

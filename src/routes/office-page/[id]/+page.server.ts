@@ -1,13 +1,14 @@
-import { getOffices, getOfficeDistributions, getAicsDetails, getBudgetYears } from "$lib/server/db";
+import { getOffices, getOfficeDistributions, getAicsDetails, getBudgetYears, getSubsidies } from "$lib/server/db";
 
 export async function load({ params, url }) {
 	const budgetId = url.searchParams.get("budgetId") || "";
 
-	const [offices, officeDistributions, aicsDetails, budgetYears] = await Promise.all([
+	const [offices, officeDistributions, aicsDetails, budgetYears, subsidies] = await Promise.all([
 		getOffices(),
 		getOfficeDistributions(),
 		getAicsDetails(),
-		getBudgetYears()
+		getBudgetYears(),
+		getSubsidies()
 	]);
 
 	const office = offices.find((o: { _id: string }) => o._id === params.id) || null;
@@ -27,6 +28,7 @@ export async function load({ params, url }) {
 
 	const allocations = filteredDistros.map((d: any) => {
 		const entry = aicsEntries.find((e: any) => e._id === d.budget_id);
+		const budgetYear = entry ? budgetYears.find((b: any) => b._id === entry.budget_id) : null;
 		const debit = Number(d.amount) || 0;
 		return {
 			...d,
@@ -34,11 +36,16 @@ export async function load({ params, url }) {
 			balance: debit,
 			budgetCode: entry?.code || "—",
 			budgetDescription: entry?.description || "—",
-			budgetDate: entry?.created_at || entry?.createdAt || null
+			budgetDate: entry?.created_at || entry?.createdAt || null,
+			budgetSource: budgetYear ? `${budgetYear.title} ${budgetYear.year}` : "—"
 		};
 	});
 
 	const totalDebit = allocations.reduce((sum: number, a: any) => sum + a.debit, 0);
 
-	return { office, allocations, totalDebit, selectedBudgetYear, budgetId };
+	const officeSubsidies = subsidies.filter(
+		(s: any) => s.officeId === params.id && (!budgetId || s.budgetId === budgetId)
+	);
+
+	return { office, allocations, totalDebit, selectedBudgetYear, budgetId, subsidies: officeSubsidies };
 }

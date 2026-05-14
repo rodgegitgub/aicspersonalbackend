@@ -80,7 +80,7 @@
 	<div>
 		<h1 class="text-2xl font-bold">Dashboard</h1>
 		<p class="text-sm text-base-content/60 mt-1">
-			{selectedBudgetYear?.title ?? "Select a budget year"}
+			{selectedBudgetYear ? `${selectedBudgetYear.title} ${selectedBudgetYear.year}` : "Select a budget year"}
 			<button class="link link-primary link-hover ml-1 text-xs" onclick={() => showSelectModal = true}>Change</button>
 		</p>
 	</div>

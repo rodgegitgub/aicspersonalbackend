@@ -5,6 +5,10 @@
 
 	let { open, onClose }: { open: boolean; onClose: () => void } = $props();
 
+	let selectedType = $state("");
+
+	let budgetTitle = $derived(selectedType === "AICS Budget" ? "AICS" : selectedType === "MAIP Budget" ? "MAIP" : "");
+
 	const handleClose = () => {
 		dialog?.close();
 		onClose();
@@ -12,6 +16,7 @@
 
 	$effect(() => {
 		if (open && dialog) {
+			selectedType = "";
 			dialog.showModal();
 		}
 	});
@@ -37,20 +42,17 @@
 
 			<h3 class="text-lg font-bold mb-4">Add Budget Year</h3>
 
-			<div class="form-control mb-3">
-				<label class="label" for="title-input"><span class="label-text">Title</span></label>
-				<input id="title-input" name="title" type="text" class="input input-bordered w-full" required />
-			</div>
+			<input type="hidden" name="title" value={budgetTitle} />
 
 			<fieldset class="form-control mb-3">
 				<legend class="label"><span class="label-text">Type</span></legend>
 				<div class="flex gap-4">
 					<label class="flex items-center gap-2 cursor-pointer">
-						<input type="radio" name="type" value="AICS Budget" class="radio radio-primary" />
+						<input type="radio" name="type" value="AICS Budget" class="radio radio-primary" bind:group={selectedType} />
 						AICS Budget
 					</label>
 					<label class="flex items-center gap-2 cursor-pointer">
-						<input type="radio" name="type" value="MAIP Budget" class="radio radio-primary" />
+						<input type="radio" name="type" value="MAIP Budget" class="radio radio-primary" bind:group={selectedType} />
 						MAIP Budget
 					</label>
 				</div>
@@ -67,7 +69,7 @@
 
 			<div class="modal-action">
 				<button type="button" class="btn" onclick={handleClose}>Cancel</button>
-				<button type="submit" class="btn btn-primary hover:text-white">Save</button>
+				<button type="submit" class="btn btn-primary hover:text-white" disabled={!selectedType}>Save</button>
 			</div>
 		</form>
 	</div>
