@@ -34,3 +34,11 @@
   --depth: 0;
   --noise: 1;
 }
+
+/* subtle scroll hint for overflow-x tables */
+.overflow-x-auto {
+	background-image: linear-gradient(to right, transparent 0%, transparent 95%, oklch(0% 0 0 / 0.03) 100%);
+	background-repeat: no-repeat;
+	background-size: 100% 100%;
+	background-attachment: local;
+}

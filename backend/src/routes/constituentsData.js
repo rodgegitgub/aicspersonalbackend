@@ -5,7 +5,7 @@ const router = Router();
 
 router.get("/", async (req, res) => {
 	try {
-		const data = await Constituents_Data.find().sort({ createdAt: -1 });
+		const data = await Constituents_Data.find().populate("hoh_barangay_id").sort({ createdAt: -1 });
 		res.json({ data });
 	} catch (err) {
 		res.status(500).json({ error: err.message });

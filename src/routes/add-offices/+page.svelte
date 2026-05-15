@@ -19,7 +19,7 @@
 <div class="bg-base-100 border border-base-200 rounded-box shadow-sm mt-6">
 	<div class="px-4 pb-4">
 		<div class="overflow-x-auto">
-			<table class="table table-sm">
+			<table class="table table-sm table-zebra">
 				<thead>
 					<tr>
 						<th>Office</th>
@@ -31,11 +31,11 @@
 				</thead>
 				<tbody>
 					{#each data.entries as entry}
-						<tr>
+						<tr class="hover">
 							<td>{entry.name}</td>
-							<td class="text-center">{entry.financial ? '✓' : '—'}</td>
-							<td class="text-center">{entry.burial ? '✓' : '—'}</td>
-							<td class="text-center">{entry.medical ? '✓' : '—'}</td>
+							<td class="text-center">{#if entry.financial}<span class="text-success font-bold text-lg">✓</span>{:else}<span class="text-base-content/30">—</span>{/if}</td>
+							<td class="text-center">{#if entry.burial}<span class="text-info font-bold text-lg">✓</span>{:else}<span class="text-base-content/30">—</span>{/if}</td>
+							<td class="text-center">{#if entry.medical}<span class="text-success font-bold text-lg">✓</span>{:else}<span class="text-base-content/30">—</span>{/if}</td>
 							<td>
 								<button class="btn btn-ghost btn-xs">Edit</button>
 								<button class="btn btn-ghost btn-xs text-error">Delete</button>

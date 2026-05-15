@@ -1,11 +1,19 @@
 import mongoose from "mongoose";
 
+// ═══════════════════════════════════════════════════════════════
+// Budget — Budget Years (e.g. "AICS 2026")
+// Stores fiscal year budget records with title, type, and year
+// ═══════════════════════════════════════════════════════════════
 const budgetSchema = new mongoose.Schema({
 	title: { type: String, required: true },
 	type: { type: String, required: true },
 	year: { type: Number, required: true }
 }, { timestamps: true });
 
+// ═══════════════════════════════════════════════════════════════
+// AICS_Detail — Individual budget line items under a Budget
+// Each detail is a specific fund allocation within a budget year
+// ═══════════════════════════════════════════════════════════════
 const aicsDetailSchema = new mongoose.Schema({
 	budget_id: { type: mongoose.Schema.Types.ObjectId, ref: "Budget", required: true },
 	code: { type: String, required: true },
@@ -13,6 +21,10 @@ const aicsDetailSchema = new mongoose.Schema({
 	description: { type: String, default: "" }
 }, { timestamps: true });
 
+// ═══════════════════════════════════════════════════════════════
+// Office — Organizational units (e.g. City Mayor's Office)
+// Stores office details and which subsidy types they support
+// ═══════════════════════════════════════════════════════════════
 const officeSchema = new mongoose.Schema({
 	name: { type: String, required: true },
 	financial: { type: Boolean, default: false },
@@ -20,6 +32,10 @@ const officeSchema = new mongoose.Schema({
 	medical: { type: Boolean, default: false }
 }, { timestamps: true });
 
+// ═══════════════════════════════════════════════════════════════
+// Office_Distribution — Allocations from AICS details to offices
+// Tracks how much of each budget line item is distributed to each office
+// ═══════════════════════════════════════════════════════════════
 const officeDistributionSchema = new mongoose.Schema({
 	budget_id: { type: mongoose.Schema.Types.ObjectId, ref: "AICS_Detail", required: true },
 	office_id: { type: mongoose.Schema.Types.ObjectId, ref: "Office", required: true },
@@ -27,6 +43,10 @@ const officeDistributionSchema = new mongoose.Schema({
 	description: { type: String, default: "" }
 }, { timestamps: true });
 
+// ═══════════════════════════════════════════════════════════════
+// Subsidy — Subsidy assignments per office per budget year
+// Records Financial/Burial/Medical subsidies given to an office
+// ═══════════════════════════════════════════════════════════════
 const subsidySchema = new mongoose.Schema({
 	subsidyType: { type: String, required: true },
 	amount: { type: Number, required: true },
@@ -34,10 +54,18 @@ const subsidySchema = new mongoose.Schema({
 	budgetId: { type: mongoose.Schema.Types.ObjectId, ref: "Budget", required: true }
 }, { timestamps: true });
 
+// ═══════════════════════════════════════════════════════════════
+// Barangay — Reference list of barangays in Bislig City
+// Used for constituent address records
+// ═══════════════════════════════════════════════════════════════
 const barangaySchema = new mongoose.Schema({
 	name: { type: String, required: true }
 }, { timestamps: true });
 
+// ═══════════════════════════════════════════════════════════════
+// Dependent (sub-document) — Family members of a household head
+// Embedded within Constituents_Data documents
+// ═══════════════════════════════════════════════════════════════
 const dependentSchema = new mongoose.Schema({
 	depend_lastname: { type: String, required: true },
 	depend_firstname: { type: String, required: true },
@@ -50,6 +78,10 @@ const dependentSchema = new mongoose.Schema({
 	depend_pwd: { type: Boolean, default: false }
 }, { timestamps: true });
 
+// ═══════════════════════════════════════════════════════════════
+// Constituents_Data — Household head records with dependents
+// Main registry for constituents with demographic info and address
+// ═══════════════════════════════════════════════════════════════
 const constituentsDataSchema = new mongoose.Schema({
 	hoh_lastname: { type: String, required: true },
 	hoh_firstname: { type: String, required: true },

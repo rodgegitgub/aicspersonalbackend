@@ -64,17 +64,17 @@
 </div>
 
 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-4">
-	<div class="rounded-box border border-base-300 p-5">
-		<div class="text-xs font-medium uppercase tracking-wider text-base-content/50 mb-2">Total Budget</div>
-		<div class="text-2xl font-bold">{formatCurrency(data.totalDebit)}</div>
+	<div class="stat bg-base-100 border border-primary/20 rounded-box">
+		<div class="stat-title">Total Budget</div>
+		<div class="stat-value">{formatCurrency(data.totalDebit)}</div>
 	</div>
-	<div class="rounded-box border border-base-300 p-5">
-		<div class="text-xs font-medium uppercase tracking-wider text-base-content/50 mb-2">Already Distributed</div>
-		<div class="text-2xl font-bold {totalDistributed > 0 ? 'text-warning' : 'text-base-content/40'}">{formatCurrency(totalDistributed)}</div>
+	<div class="stat bg-base-100 border border-warning/20 rounded-box">
+		<div class="stat-title">Already Distributed</div>
+		<div class="stat-value {totalDistributed > 0 ? 'text-warning' : 'text-base-content/40'}">{formatCurrency(totalDistributed)}</div>
 	</div>
-	<div class="rounded-box border border-base-300 p-5">
-		<div class="text-xs font-medium uppercase tracking-wider text-base-content/50 mb-2">Remaining Balance</div>
-		<div class="text-2xl font-bold {remainingBalance > 0 ? 'text-success' : 'text-base-content/40'}">{formatCurrency(remainingBalance)}</div>
+	<div class="stat bg-base-100 border border-success/20 rounded-box">
+		<div class="stat-title">Remaining Balance</div>
+		<div class="stat-value {remainingBalance > 0 ? 'text-success' : 'text-base-content/40'}">{formatCurrency(remainingBalance)}</div>
 	</div>
 </div>
 
@@ -111,7 +111,7 @@
 	<div class="px-4 pt-4 pb-2 text-lg font-semibold">Allocations</div>
 	<div class="px-4 pb-4">
 		<div class="overflow-x-auto">
-			<table class="table table-sm">
+			<table class="table table-sm table-zebra">
 				<thead>
 					<tr>
 						<th>Date</th>
@@ -123,7 +123,7 @@
 				</thead>
 				<tbody>
 					{#each data.allocations as alloc}
-						<tr>
+						<tr class="hover">
 							<td class="font-mono text-xs text-base-content/60">{formatDate(alloc.budgetDate)}</td>
 							<td class="font-mono text-xs">{alloc.budgetCode}</td>
 							<td>{alloc.description || alloc.budgetDescription}</td>
@@ -138,7 +138,10 @@
 </div>
 
 {#if data.allocations.length === 0}
-	<p class="text-center text-base-content/40 py-16">No allocations for this office yet.</p>
+	<div class="flex flex-col items-center justify-center py-16 text-base-content/40">
+		<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1" stroke="currentColor" class="size-12 mb-3"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5m6 4.125l2.25 2.25m0 0l2.25 2.25M12 13.875l2.25-2.25M12 13.875l-2.25 2.25M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125Z" /></svg>
+		<p class="text-sm">No allocations for this office yet.</p>
+	</div>
 {/if}
 
 {:else}

@@ -1,7 +1,25 @@
 <script lang="ts">
 	let dialog: HTMLDialogElement;
 
-	let { open, onClose, budgetYear, office, subsidyType }: { open: boolean; onClose: () => void; budgetYear?: { title?: string; year?: number } | null; office?: { name?: string } | null; subsidyType?: string } = $props();
+	interface Constituent {
+		_id: string;
+		hoh_lastname: string;
+		hoh_firstname: string;
+		hoh_middlename?: string;
+		hoh_suffix?: string;
+		hoh_sitio?: string;
+		hoh_purok?: string;
+		hoh_street?: string;
+		hoh_barangay_id?: { _id: string; name: string };
+		hoh_dependents?: {
+			depend_lastname: string;
+			depend_firstname: string;
+			depend_middlename?: string;
+			depend_ext?: string;
+		}[];
+	}
+
+	let { open, onClose, onSave, budgetYear, office, subsidyType, constituents }: { open: boolean; onClose: () => void; onSave?: (claim: any) => void; budgetYear?: { title?: string; year?: number } | null; office?: { name?: string } | null; subsidyType?: string; constituents?: Constituent[] } = $props();
 
 	let dateApplied = $state("");
 	let patientName = $state("");
@@ -10,6 +28,54 @@
 	let claimDate = $state("");
 	let amountDisbursed = $state("");
 	let voucherNo = $state("");
+	let patientIsClaimant = $state(false);
+
+	function buildEntries(list: Constituent[]) {
+		const entries: { name: string; householdId: string }[] = [];
+		for (const c of list) {
+			const ho = [c.hoh_firstname, c.hoh_middlename, c.hoh_lastname, c.hoh_suffix].filter(Boolean).join(" ");
+			if (ho) entries.push({ name: ho, householdId: c._id });
+			if (c.hoh_dependents) {
+				for (const d of c.hoh_dependents) {
+					const dn = [d.depend_firstname, d.depend_middlename, d.depend_lastname, d.depend_ext].filter(Boolean).join(" ");
+					if (dn) entries.push({ name: dn, householdId: c._id });
+				}
+			}
+		}
+		return entries;
+	}
+
+	let allEntries = $derived(buildEntries(constituents || []));
+	let patientOptions = $derived([...new Set(allEntries.map(e => e.name))].sort());
+	let selectedHouseholdId = $derived(
+		patientName ? allEntries.find(e => e.name === patientName)?.householdId : undefined
+	);
+	let claimantOptions = $derived(
+		selectedHouseholdId
+			? allEntries.filter(e => e.householdId === selectedHouseholdId).map(e => e.name).sort()
+			: patientOptions
+	);
+
+	let patientId = $derived(selectedHouseholdId || "");
+	let claimantId = $derived(
+		claimantName ? (allEntries.find(e => e.name === claimantName)?.householdId || "") : ""
+	);
+
+	let selectedConstituent = $derived(
+		patientId ? (constituents || []).find(c => c._id === patientId) : undefined
+	);
+
+	let constituentAddress = $derived(
+		selectedConstituent
+			? [selectedConstituent.hoh_barangay_id?.name, selectedConstituent.hoh_sitio, selectedConstituent.hoh_purok, selectedConstituent.hoh_street].filter(Boolean).join(", ")
+			: "—"
+	);
+
+	$effect(() => {
+		if (patientIsClaimant) {
+			claimantName = patientName;
+		}
+	});
 
 	const formatMoney = (val: string) => {
 		const num = val.replace(/[^\d]/g, "");
@@ -34,23 +100,26 @@
 			claimDate = "";
 			amountDisbursed = "";
 			voucherNo = "";
+			patientIsClaimant = false;
 			dialog.showModal();
 		}
 	});
 
 	function handleSave() {
-		console.log({
-			"Budget Year and Title": budgetYear ? `${budgetYear.title} ${budgetYear.year}` : "—",
-			"Office": office?.name || "—",
-			"Subsidy Type": subsidyType || "—",
-			"Date Applied": dateApplied,
-			"Name of Patient": patientName,
-			"Name of Claimant": claimantName,
-			"Amount Requested": Number(amountRequested.replace(/[^\d]/g, "")) || 0,
-			"Claim Date": claimDate,
-			"Amount Disbursed": Number(amountDisbursed.replace(/[^\d]/g, "")) || 0,
-			"Voucher #": voucherNo
-		});
+		const claim = {
+			officeID: office?._id || null,
+			budgetID: budgetYear?._id || null,
+			subsidyID: null,
+			dateApplied,
+			patientID: patientId || null,
+			claimantID: claimantId || null,
+			amountRequested: Number(amountRequested.replace(/[^\d]/g, "")) || 0,
+			amountDisbursed: Number(amountDisbursed.replace(/[^\d]/g, "")) || 0,
+			claimDate,
+			voucherNumber: voucherNo
+		};
+		console.log("New Claim:", JSON.stringify(claim, null, 2));
+		onSave?.(claim);
 		handleClose();
 	}
 </script>
@@ -80,9 +149,9 @@
 					<label class="label" for="patient-name"><span class="label-text font-medium">Name of Patient</span></label>
 					<input id="patient-name" type="text" class="input input-bordered w-full" placeholder="Search or type name" bind:value={patientName} list="patient-list" />
 					<datalist id="patient-list">
-						<option value="Juan Dela Cruz" />
-						<option value="Maria Santos" />
-						<option value="Pedro Reyes" />
+						{#each patientOptions as name}
+							<option value={name} />
+						{/each}
 					</datalist>
 				</div>
 
@@ -90,15 +159,19 @@
 					<label class="label" for="claimant-name"><span class="label-text font-medium">Name of Claimant</span></label>
 					<input id="claimant-name" type="text" class="input input-bordered w-full" placeholder="Search or type name" bind:value={claimantName} list="claimant-list" />
 					<datalist id="claimant-list">
-						<option value="Juan Dela Cruz" />
-						<option value="Maria Santos" />
-						<option value="Pedro Reyes" />
+						{#each claimantOptions as name}
+							<option value={name} />
+						{/each}
 					</datalist>
+					<label class="label cursor-pointer justify-start gap-2 mt-1">
+						<input type="checkbox" class="checkbox checkbox-primary checkbox-sm" bind:checked={patientIsClaimant} />
+						<span class="label-text text-xs">Patient is claimant</span>
+					</label>
 				</div>
 
 				<div class="form-control sm:col-span-2">
 					<label class="label"><span class="label-text font-medium">Address</span></label>
-					<div class="text-sm text-base-content/60 py-2 px-3 bg-base-200 rounded-box">—</div>
+					<div class="text-sm text-base-content/60 py-2 px-3 bg-base-200 rounded-box">{constituentAddress}</div>
 				</div>
 
 				<div class="form-control sm:col-span-2">

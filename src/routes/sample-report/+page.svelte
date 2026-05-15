@@ -62,25 +62,32 @@
 	</div>
 
 	<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-		<div class="rounded-box border border-base-300 p-5">
-			<div class="text-xs font-medium uppercase tracking-wider text-base-content/50 mb-2">Total Budget</div>
-			<div class="text-2xl font-bold">{fmt(data.totalDebit)}</div>
+		<div class="stat bg-base-100 border border-primary/20 rounded-box">
+			<div class="stat-title">Total Budget</div>
+			<div class="stat-value">{fmt(data.totalDebit)}</div>
 		</div>
-		<div class="rounded-box border border-base-300 p-5">
-			<div class="text-xs font-medium uppercase tracking-wider text-base-content/50 mb-2">Distributed to Offices</div>
-			<div class="text-2xl font-bold text-info">{fmt(data.totalCredit)}</div>
+		<div class="stat bg-base-100 border border-info/20 rounded-box">
+			<div class="stat-title">Distributed to Offices</div>
+			<div class="stat-value text-info">{fmt(data.totalCredit)}</div>
 		</div>
-		<div class="rounded-box border border-base-300 p-5">
-			<div class="text-xs font-medium uppercase tracking-wider text-base-content/50 mb-2">Subsidized to Beneficiaries</div>
-			<div class="text-2xl font-bold text-success">{fmt(totalSubsidized)}</div>
+		<div class="stat bg-base-100 border border-success/20 rounded-box">
+			<div class="stat-title">Subsidized to Beneficiaries</div>
+			<div class="stat-value text-success">{fmt(totalSubsidized)}</div>
 		</div>
 	</div>
+
+	{#if data.aicsEntries.length === 0}
+		<div class="flex flex-col items-center justify-center py-16 text-base-content/40">
+			<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1" stroke="currentColor" class="size-12 mb-3"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zm0 9.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zm0 9.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" /></svg>
+			<p class="text-sm">No data for this budget year.</p>
+		</div>
+	{:else}
 
 	<div class="bg-base-100 border border-base-200 rounded-box shadow-sm mb-4">
 		<div class="px-4 pt-4 pb-2 text-lg font-semibold">AICS Budget Entries</div>
 		<div class="px-4 pb-4">
 			<div class="overflow-x-auto">
-				<table class="table table-sm">
+				<table class="table table-sm table-zebra">
 					<thead>
 						<tr>
 							<th>Date</th>
@@ -91,7 +98,7 @@
 					</thead>
 					<tbody>
 						{#each data.aicsEntries as entry}
-							<tr>
+							<tr class="hover">
 								<td class="font-mono text-xs">{fmtDate(entry.created_at ?? entry.createdAt)}</td>
 								<td class="font-mono text-xs">{entry.code}</td>
 								<td>{entry.description}</td>
@@ -101,7 +108,7 @@
 					</tbody>
 					<tfoot>
 						<tr class="font-semibold border-t-2 border-base-300">
-							<td colspan="3">Total</td>
+							<td colspan="3" class="text-sm">Total</td>
 							<td class="text-right font-mono">{fmt(data.totalDebit)}</td>
 						</tr>
 					</tfoot>
@@ -114,7 +121,7 @@
 		<div class="px-4 pt-4 pb-2 text-lg font-semibold">Office Distributions &amp; Subsidy Breakdown</div>
 		<div class="px-4 pb-4">
 			<div class="overflow-x-auto">
-				<table class="table table-sm">
+				<table class="table table-sm table-zebra">
 					<thead>
 						<tr>
 							<th>Office</th>
@@ -129,7 +136,7 @@
 					<tbody>
 						{#each perOfficeSubsidies as off}
 							{@const allocated = perOfficeDistros[off.officeId] || 0}
-							<tr>
+							<tr class="hover">
 								<td>{off.officeName}</td>
 								<td class="text-right font-mono">{fmt(allocated)}</td>
 								<td class="text-right font-mono text-primary">{off.byType['Financial'] ? fmt(off.byType['Financial']) : '—'}</td>
@@ -142,7 +149,7 @@
 					</tbody>
 					<tfoot>
 						<tr class="font-semibold border-t-2 border-base-300">
-							<td>Total</td>
+							<td class="text-sm">Total</td>
 							<td class="text-right font-mono">{fmt(data.totalCredit)}</td>
 							<td class="text-right font-mono text-primary">{fmt(perOfficeSubsidies.reduce((s, o) => s + (o.byType['Financial'] || 0), 0))}</td>
 							<td class="text-right font-mono text-info">{fmt(perOfficeSubsidies.reduce((s, o) => s + (o.byType['Burial'] || 0), 0))}</td>
@@ -155,8 +162,5 @@
 			</div>
 		</div>
 	</div>
-
-	{#if data.aicsEntries.length === 0}
-		<p class="text-center text-base-content/40 py-12">No data for this budget year.</p>
 	{/if}
 </div>

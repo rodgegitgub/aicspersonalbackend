@@ -6,9 +6,20 @@
 
 	let budgetId = $derived($page.url.searchParams.get("budgetId") ?? "");
 	let showAddClaim = $state(false);
+	let claims = $state<any[]>([]);
 
 	const fmt = (n: number) =>
 		new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP", minimumFractionDigits: 2 }).format(n);
+
+	const fmtDate = (d: string) => {
+		if (!d) return "—";
+		const date = new Date(d);
+		return date.toLocaleDateString("en-PH", { year: "numeric", month: "short", day: "numeric" });
+	};
+
+	function handleSaveClaim(claim: any) {
+		claims = [...claims, claim];
+	}
 </script>
 
 <svelte:head>
@@ -49,19 +60,33 @@
 		</div>
 		<div class="px-4 pb-4">
 			<div class="overflow-x-auto">
-				<table class="table table-sm">
+				<table class="table table-sm table-zebra">
 					<thead>
 						<tr>
-							<th>Patient Name</th>
-							<th>Claimant Name</th>
+							<th>Patient</th>
+							<th>Claimant</th>
 							<th>Date Applied</th>
 							<th class="text-right">Amount</th>
 						</tr>
 					</thead>
 					<tbody>
-						<tr>
-							<td class="text-base-content/40 text-center" colspan="4">No claims recorded yet</td>
-						</tr>
+						{#each claims as c}
+							<tr>
+								<td class="font-medium">{c.patientName}</td>
+								<td>{c.claimantName}</td>
+								<td>{fmtDate(c.dateApplied)}</td>
+								<td class="text-right font-mono">{fmt(c.amountRequested)}</td>
+							</tr>
+						{:else}
+							<tr>
+								<td class="text-base-content/40 text-center py-8" colspan="4">
+									<div class="flex flex-col items-center gap-2">
+										<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1" stroke="currentColor" class="size-8"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" /></svg>
+										No claims recorded yet
+									</div>
+								</td>
+							</tr>
+						{/each}
 					</tbody>
 				</table>
 			</div>
@@ -69,4 +94,4 @@
 	</div>
 </div>
 
-<AddClaim open={showAddClaim} onClose={() => showAddClaim = false} budgetYear={data.budgetYear} office={data.office} subsidyType={data.type} />
+<AddClaim open={showAddClaim} onClose={() => showAddClaim = false} onSave={handleSaveClaim} budgetYear={data.budgetYear} office={data.office} subsidyType={data.type} constituents={data.constituents} />

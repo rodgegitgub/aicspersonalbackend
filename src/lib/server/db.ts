@@ -3,6 +3,8 @@ const OFFICE_API_BASE = "http://localhost:2036/aics-sys/api/office";
 const AICS_DETAILS_API_BASE = "http://localhost:2036/aics-sys/api/budgetAicsDetails";
 const OFFICE_DISTRIBUTION_API_BASE = "http://localhost:2036/aics-sys/api/officeDistribution";
 const SUBSIDY_API_BASE = "http://localhost:2036/aics-sys/api/subsidy";
+const CONSTITUENTS_API_BASE = "http://localhost:2036/aics-sys/api/constituents-data";
+const BARANGAY_API_BASE = "http://localhost:2036/aics-sys/api/barangay";
 
 // ═══════════════════════════════════════════════════════════════
 // /budget — Budget Years
@@ -272,6 +274,105 @@ const SUBSIDY_API_BASE = "http://localhost:2036/aics-sys/api/subsidy";
 			method: "DELETE"
 		});
 		if (!response.ok) throw new Error(`Failed to delete subsidy: ${response.status}`);
+		const result = await response.json();
+		return result.data;
+	}
+
+// ═══════════════════════════════════════════════════════════════
+// /constituents-data — Constituents Registry
+// ═══════════════════════════════════════════════════════════════
+
+	// ═══════════════════════════════════════════════════════════════
+	// Function: getConstituents
+	// Purpose: Fetch all constituent records from the API
+	// Returns: Array of constituent objects
+	// Endpoint: GET /constituents-data
+	// ═══════════════════════════════════════════════════════════════
+	export async function getConstituents() {
+		const response = await fetch(CONSTITUENTS_API_BASE);
+		if (!response.ok) throw new Error(`Failed to fetch constituents: ${response.status}`);
+		const result = await response.json();
+		return result.data;
+	}
+
+	// ═══════════════════════════════════════════════════════════════
+	// Function: getConstituent
+	// Purpose: Fetch a single constituent by ID
+	// Params: id (string)
+	// Returns: Constituent object or null
+	// Endpoint: GET /constituents-data/{id}
+	// ═══════════════════════════════════════════════════════════════
+	export async function getConstituent(id: string) {
+		const response = await fetch(`${CONSTITUENTS_API_BASE}/${id}`);
+		if (!response.ok) throw new Error(`Failed to fetch constituent: ${response.status}`);
+		const result = await response.json();
+		return result.data;
+	}
+
+	// ═══════════════════════════════════════════════════════════════
+	// Function: createConstituent
+	// Purpose: Create a new constituent record
+	// Params: object matching Constituents_Data schema
+	// Returns: Created constituent object
+	// Endpoint: POST /constituents-data
+	// ═══════════════════════════════════════════════════════════════
+	export async function createConstituent(data: Record<string, unknown>) {
+		const response = await fetch(CONSTITUENTS_API_BASE, {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify(data)
+		});
+		if (!response.ok) throw new Error(`Failed to create constituent: ${response.status}`);
+		const result = await response.json();
+		return result.data;
+	}
+
+	// ═══════════════════════════════════════════════════════════════
+	// Function: updateConstituent
+	// Purpose: Update an existing constituent record
+	// Params: id (string), data (partial object)
+	// Returns: Updated constituent object
+	// Endpoint: PUT /constituents-data/{id}
+	// ═══════════════════════════════════════════════════════════════
+	export async function updateConstituent(id: string, data: Record<string, unknown>) {
+		const response = await fetch(`${CONSTITUENTS_API_BASE}/${id}`, {
+			method: "PUT",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify(data)
+		});
+		if (!response.ok) throw new Error(`Failed to update constituent: ${response.status}`);
+		const result = await response.json();
+		return result.data;
+	}
+
+	// ═══════════════════════════════════════════════════════════════
+	// Function: deleteConstituent
+	// Purpose: Delete a constituent record by ID
+	// Params: id (string)
+	// Endpoint: DELETE /constituents-data/{id}
+	// ═══════════════════════════════════════════════════════════════
+	export async function deleteConstituent(id: string) {
+		const response = await fetch(`${CONSTITUENTS_API_BASE}/${id}`, {
+			method: "DELETE"
+		});
+		if (!response.ok) throw new Error(`Failed to delete constituent: ${response.status}`);
+		const result = await response.json();
+		return result.data;
+	}
+
+// ═══════════════════════════════════════════════════════════════
+// /barangay — Barangay Reference List
+// ═══════════════════════════════════════════════════════════════
+
+	// ═══════════════════════════════════════════════════════════════
+	// Function: getBarangays
+	// Purpose: Fetch all barangay records sorted by name
+	// Returns: Array of barangay objects
+	// Endpoint: GET /barangay
+	// ═══════════════════════════════════════════════════════════════
+	export async function getBarangays() {
+		const response = await fetch(BARANGAY_API_BASE);
+		if (!response.ok) throw new Error(`Failed to fetch barangays: ${response.status}`);
 		const result = await response.json();
 		return result.data;
 	}

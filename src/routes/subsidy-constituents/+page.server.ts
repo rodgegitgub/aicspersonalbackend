@@ -1,4 +1,4 @@
-import { getBudgetYears, getOffices, getSubsidies } from "$lib/server/db";
+import { getBudgetYears, getOffices, getSubsidies, getConstituents } from "$lib/server/db";
 
 export async function load({ url }) {
 	const budgetId = url.searchParams.get("budgetId") || "";
@@ -6,10 +6,11 @@ export async function load({ url }) {
 	const type = url.searchParams.get("type") || "";
 
 	try {
-		const [budgetYears, offices, subsidies] = await Promise.all([
+		const [budgetYears, offices, subsidies, constituents] = await Promise.all([
 			getBudgetYears(),
 			getOffices(),
-			getSubsidies()
+			getSubsidies(),
+			getConstituents()
 		]);
 
 		const budgetYear = budgetYears.find((y: any) => y._id === budgetId) || null;
@@ -21,7 +22,7 @@ export async function load({ url }) {
 
 		const totalAmount = filteredSubsidies.reduce((sum: number, s: any) => sum + (Number(s.amount) || 0), 0);
 
-		return { budgetYear, office, type, subsidies: filteredSubsidies, totalAmount };
+		return { budgetYear, office, type, subsidies: filteredSubsidies, totalAmount, constituents };
 	} catch (error) {
 		return { budgetYear: null, office: null, type, subsidies: [], totalAmount: 0 };
 	}

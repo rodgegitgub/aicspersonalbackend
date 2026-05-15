@@ -25,7 +25,7 @@
 <div class="bg-base-100 border border-base-200 rounded-box shadow-sm mt-6">
 	<div class="px-4 pb-4">
 		<div class="overflow-x-auto">
-			<table class="table table-sm">
+			<table class="table table-sm table-zebra">
 				<thead>
 					<tr>
 						<th>Sponsor Name</th>
@@ -35,7 +35,7 @@
 				</thead>
 				<tbody>
 					{#each sponsors as sponsor}
-						<tr>
+						<tr class="hover">
 							<td>{sponsor.name}</td>
 							<td class="text-right font-mono">{formatCurrency(sponsor.amount)}</td>
 							<td>

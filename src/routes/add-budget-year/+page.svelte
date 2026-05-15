@@ -18,7 +18,7 @@
 <div class="bg-base-100 border border-base-200 rounded-box shadow-sm mt-6">
 	<div class="px-4 pb-4">
 		<div class="overflow-x-auto">
-			<table class="table">
+			<table class="table table-zebra">
 				<thead>
 					<tr>
 						<th>Title</th>
@@ -29,10 +29,10 @@
 				</thead>
 				<tbody>
 					{#each data.entries as entry}
-						<tr>
+						<tr class="hover">
 							<td>{entry.title}</td>
-							<td>{entry.type}</td>
-							<td>{entry.year}</td>
+							<td><span class="badge badge-ghost badge-sm">{entry.type}</span></td>
+							<td class="font-mono">{entry.year}</td>
 							<td>
 								<button class="btn btn-ghost btn-xs">Edit</button>
 								<form method="POST" action="?/deleteBudgetYear" use:enhance class="inline">
