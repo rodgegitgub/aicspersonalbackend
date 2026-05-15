@@ -9,6 +9,23 @@
 	let showAddClaim = $state(false);
 	let saving = $state(false);
 
+	let totalClaimed = $derived(data.claims.reduce((s: number, c: any) => s + (c.amountDisbursed || 0), 0));
+	let remainingBalance = $derived(data.totalAmount - totalClaimed);
+
+	let nameMap = $derived(
+		(data.constituents || []).reduce((map: Record<string, string>, c: any) => {
+			const hoName = [c.hoh_firstname, c.hoh_middlename, c.hoh_lastname, c.hoh_suffix].filter(Boolean).join(" ");
+			if (hoName) map[c._id] = hoName;
+			if (c.hoh_dependents) {
+				for (const d of c.hoh_dependents) {
+					const dn = [d.depend_firstname, d.depend_middlename, d.depend_lastname, d.depend_ext].filter(Boolean).join(" ");
+					if (dn && (d as any)._id) map[(d as any)._id] = dn;
+				}
+			}
+			return map;
+		}, {})
+	);
+
 	const fmt = (n: number) =>
 		new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP", minimumFractionDigits: 2 }).format(n);
 
@@ -19,6 +36,7 @@
 	};
 
 	async function handleSaveClaim(claim: any) {
+		console.log("AddClaim captured data:", JSON.stringify(claim, null, 2));
 		saving = true;
 		try {
 			const res = await fetch("http://localhost:2036/aics-sys/api/claim", {
@@ -53,7 +71,7 @@
 	</div>
 
 	<div class="bg-base-100 border border-base-200 rounded-box shadow-sm p-6 mb-6">
-		<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+		<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
 			<div>
 				<div class="text-xs font-medium uppercase tracking-wider text-base-content/50 mb-1">Office</div>
 				<div class="text-lg font-semibold">{data.office?.name || '—'}</div>
@@ -61,6 +79,10 @@
 			<div>
 				<div class="text-xs font-medium uppercase tracking-wider text-base-content/50 mb-1">Total {data.type} Amount</div>
 				<div class="text-2xl font-bold text-primary">{fmt(data.totalAmount)}</div>
+			</div>
+			<div>
+				<div class="text-xs font-medium uppercase tracking-wider text-base-content/50 mb-1">Remaining</div>
+				<div class="text-2xl font-bold {remainingBalance >= 0 ? 'text-success' : 'text-error'}">{fmt(remainingBalance)}</div>
 			</div>
 		</div>
 	</div>
@@ -87,10 +109,10 @@
 					<tbody>
 						{#each data.claims as c}
 							<tr>
-								<td class="font-medium">{c.patientName || "—"}</td>
-								<td>{c.claimantName || "—"}</td>
+								<td class="font-medium">{nameMap[c.patientID] || "—"}</td>
+								<td>{nameMap[c.claimantID] || "—"}</td>
 								<td>{fmtDate(c.dateApplied)}</td>
-								<td class="text-right font-mono">{fmt(c.amountRequested)}</td>
+								<td class="text-right font-mono">{fmt(c.amountDisbursed || c.amountRequested)}</td>
 							</tr>
 						{:else}
 							<tr>

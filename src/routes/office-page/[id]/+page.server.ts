@@ -1,14 +1,15 @@
-import { getOffices, getOfficeDistributions, getAicsDetails, getBudgetYears, getSubsidies } from "$lib/server/db";
+import { getOffices, getOfficeDistributions, getAicsDetails, getBudgetYears, getSubsidies, getClaims } from "$lib/server/db";
 
 export async function load({ params, url }) {
 	const budgetId = url.searchParams.get("budgetId") || "";
 
-	const [offices, officeDistributions, aicsDetails, budgetYears, subsidies] = await Promise.all([
+	const [offices, officeDistributions, aicsDetails, budgetYears, subsidies, allClaims] = await Promise.all([
 		getOffices(),
 		getOfficeDistributions(),
 		getAicsDetails(),
 		getBudgetYears(),
-		getSubsidies()
+		getSubsidies(),
+		getClaims()
 	]);
 
 	const office = offices.find((o: { _id: string }) => o._id === params.id) || null;
@@ -47,5 +48,23 @@ export async function load({ params, url }) {
 		(s: any) => s.officeId === params.id && (!budgetId || s.budgetId === budgetId)
 	);
 
-	return { office, allocations, totalDebit, selectedBudgetYear, budgetId, subsidies: officeSubsidies };
+	const officeSubsidyIds = officeSubsidies.map((s: any) => s._id);
+	const officeClaims = allClaims.filter((c: any) => officeSubsidyIds.includes(c.subsidyID?._id || c.subsidyID));
+
+	const claimedFinancial = officeClaims.filter((c: any) => {
+		const sub = officeSubsidies.find((s: any) => (s._id === c.subsidyID?._id || s._id === c.subsidyID));
+		return sub?.subsidyType === "Financial";
+	}).reduce((sum: number, c: any) => sum + (c.amountDisbursed || 0), 0);
+
+	const claimedBurial = officeClaims.filter((c: any) => {
+		const sub = officeSubsidies.find((s: any) => (s._id === c.subsidyID?._id || s._id === c.subsidyID));
+		return sub?.subsidyType === "Burial";
+	}).reduce((sum: number, c: any) => sum + (c.amountDisbursed || 0), 0);
+
+	const claimedMedical = officeClaims.filter((c: any) => {
+		const sub = officeSubsidies.find((s: any) => (s._id === c.subsidyID?._id || s._id === c.subsidyID));
+		return sub?.subsidyType === "Medical";
+	}).reduce((sum: number, c: any) => sum + (c.amountDisbursed || 0), 0);
+
+	return { office, allocations, totalDebit, selectedBudgetYear, budgetId, subsidies: officeSubsidies, claimedFinancial, claimedBurial, claimedMedical };
 }
