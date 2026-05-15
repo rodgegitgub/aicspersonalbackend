@@ -1,15 +1,16 @@
-import { getOffices, getOfficeDistributions, getAicsDetails, getBudgetYears, getSubsidies, getClaims } from "$lib/server/db";
+import { getOffices, getOfficeDistributions, getAicsDetails, getBudgetYears, getSubsidies, getClaims, getConstituents } from "$lib/server/db";
 
 export async function load({ params, url }) {
 	const budgetId = url.searchParams.get("budgetId") || "";
 
-	const [offices, officeDistributions, aicsDetails, budgetYears, subsidies, allClaims] = await Promise.all([
+	const [offices, officeDistributions, aicsDetails, budgetYears, subsidies, allClaims, constituents] = await Promise.all([
 		getOffices(),
 		getOfficeDistributions(),
 		getAicsDetails(),
 		getBudgetYears(),
 		getSubsidies(),
-		getClaims()
+		getClaims(),
+		getConstituents()
 	]);
 
 	const office = offices.find((o: { _id: string }) => o._id === params.id) || null;
@@ -66,5 +67,5 @@ export async function load({ params, url }) {
 		return sub?.subsidyType === "Medical";
 	}).reduce((sum: number, c: any) => sum + (c.amountDisbursed || 0), 0);
 
-	return { office, allocations, totalDebit, selectedBudgetYear, budgetId, subsidies: officeSubsidies, claimedFinancial, claimedBurial, claimedMedical };
+	return { office, allocations, totalDebit, selectedBudgetYear, budgetId, subsidies: officeSubsidies, claimedFinancial, claimedBurial, claimedMedical, officeClaims, constituents };
 }

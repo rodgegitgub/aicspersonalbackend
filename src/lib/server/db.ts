@@ -6,6 +6,7 @@ const SUBSIDY_API_BASE = "http://localhost:2036/aics-sys/api/subsidy";
 const CONSTITUENTS_API_BASE = "http://localhost:2036/aics-sys/api/constituents-data";
 const BARANGAY_API_BASE = "http://localhost:2036/aics-sys/api/barangay";
 const CLAIM_API_BASE = "http://localhost:2036/aics-sys/api/claim";
+const USER_API_BASE = "http://localhost:2036/aics-sys/api/user";
 
 // ═══════════════════════════════════════════════════════════════
 // /budget — Budget Years
@@ -43,16 +44,19 @@ const CLAIM_API_BASE = "http://localhost:2036/aics-sys/api/claim";
 	}
 
 	// ═══════════════════════════════════════════════════════════════
-	// Function: deleteBudgetYear
-	// Purpose: Delete a budget year record by ID
-	// Params: id (string)
-	// Endpoint: DELETE /budget/{id}
+	// Function: updateBudgetYear
+	// Purpose: Update a budget year record by ID
+	// Params: id (string), data (partial object with updatable fields)
+	// Returns: Updated budget year object
+	// Endpoint: PUT /budget/{id}
 	// ═══════════════════════════════════════════════════════════════
-	export async function deleteBudgetYear(id: string) {
+	export async function updateBudgetYear(id: string, data: { title?: string; type?: string; year?: number; status?: string }) {
 		const response = await fetch(`${API_BASE}/${id}`, {
-			method: "DELETE"
+			method: "PUT",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify(data)
 		});
-		if (!response.ok) throw new Error(`Failed to delete budget year: ${response.status}`);
+		if (!response.ok) throw new Error(`Failed to update budget year: ${response.status}`);
 		const result = await response.json();
 		return result.data;
 	}
@@ -148,13 +152,13 @@ const CLAIM_API_BASE = "http://localhost:2036/aics-sys/api/claim";
 
 	// ═══════════════════════════════════════════════════════════════
 	// Function: clearBudgetYears
-	// Purpose: Delete all budget year records
-	// Endpoint: GET + DELETE /budget/{id} for each
+	// Purpose: Delete all budget year records via API
+	// Endpoint: PUT each to set inactive status
 	// ═══════════════════════════════════════════════════════════════
 	export async function clearBudgetYears() {
 		const items = await getBudgetYears();
 		for (const item of items) {
-			await deleteBudgetYear(item._id);
+			await updateBudgetYear(item._id, { status: "Inactive" });
 		}
 		return items.length;
 	}
@@ -409,6 +413,41 @@ const CLAIM_API_BASE = "http://localhost:2036/aics-sys/api/claim";
 			body: JSON.stringify(data)
 		});
 		if (!response.ok) throw new Error(`Failed to create claim: ${response.status}`);
+		const result = await response.json();
+		return result.data;
+	}
+
+// ═══════════════════════════════════════════════════════════════
+// /user — System Users
+// ═══════════════════════════════════════════════════════════════
+
+	// ═══════════════════════════════════════════════════════════════
+	// Function: getUsers
+	// Purpose: Fetch all system user records
+	// Returns: Array of user objects (with populated office name)
+	// Endpoint: GET /user
+	// ═══════════════════════════════════════════════════════════════
+	export async function getUsers() {
+		const response = await fetch(USER_API_BASE);
+		if (!response.ok) throw new Error(`Failed to fetch users: ${response.status}`);
+		const result = await response.json();
+		return result.data;
+	}
+
+	// ═══════════════════════════════════════════════════════════════
+	// Function: createUser
+	// Purpose: Create a new system user
+	// Params: data (object matching User schema)
+	// Returns: Created user object
+	// Endpoint: POST /user
+	// ═══════════════════════════════════════════════════════════════
+	export async function createUser(data: { name: string; officeId: string; status: string; username: string; password: string }) {
+		const response = await fetch(USER_API_BASE, {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify(data)
+		});
+		if (!response.ok) throw new Error(`Failed to create user: ${response.status}`);
 		const result = await response.json();
 		return result.data;
 	}

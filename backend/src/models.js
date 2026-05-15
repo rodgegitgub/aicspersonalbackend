@@ -7,7 +7,8 @@ import mongoose from "mongoose";
 const budgetSchema = new mongoose.Schema({
 	title: { type: String, required: true },
 	type: { type: String, required: true },
-	year: { type: Number, required: true }
+	year: { type: Number, required: true },
+	status: { type: String, enum: ["Active", "Inactive"], default: "Active" }
 }, { timestamps: true });
 
 // ═══════════════════════════════════════════════════════════════
@@ -117,6 +118,18 @@ const claimSchema = new mongoose.Schema({
 	voucherNumber:{ type: String, default: "" }
 }, { timestamps: true });
 
+// ═══════════════════════════════════════════════════════════════
+// User — System user accounts for the AICS application
+// Stores login credentials and office assignment
+// ═══════════════════════════════════════════════════════════════
+const userSchema = new mongoose.Schema({
+	name: { type: String, required: true },
+	officeId: { type: mongoose.Schema.Types.ObjectId, ref: "Office", required: true },
+	status: { type: String, enum: ["Active", "Inactive"], default: "Active" },
+	username: { type: String, required: true, unique: true },
+	password: { type: String, required: true }
+}, { timestamps: true });
+
 export const Budget = mongoose.model("Budget", budgetSchema);
 export const AICS_Detail = mongoose.model("AICS_Detail", aicsDetailSchema);
 export const Office = mongoose.model("Office", officeSchema);
@@ -125,3 +138,4 @@ export const Subsidy = mongoose.model("Subsidy", subsidySchema);
 export const Barangay = mongoose.model("Barangay", barangaySchema);
 export const Constituents_Data = mongoose.model("Constituents_Data", constituentsDataSchema);
 export const Claim = mongoose.model("Claim", claimSchema);
+export const User = mongoose.model("User", userSchema);

@@ -3,10 +3,13 @@
 
 	let dialog: HTMLDialogElement;
 
-	let { open, onClose }: { open: boolean; onClose: () => void } = $props();
+	let { open, entry = null, onClose }: { open: boolean; entry?: Record<string, unknown> | null; onClose: () => void } = $props();
 
 	let selectedType = $state("");
+	let selectedYear = $state("");
+	let selectedStatus = $state("Active");
 
+	let isEditing = $derived(entry !== null);
 	let budgetTitle = $derived(selectedType === "AICS Budget" ? "AICS" : selectedType === "MAIP Budget" ? "MAIP" : "");
 
 	const handleClose = () => {
@@ -16,7 +19,15 @@
 
 	$effect(() => {
 		if (open && dialog) {
-			selectedType = "";
+			if (entry) {
+				selectedType = (entry.type as string) || "";
+				selectedYear = String(entry.year || "");
+				selectedStatus = (entry.status as string) || "Active";
+			} else {
+				selectedType = "";
+				selectedYear = "";
+				selectedStatus = "Active";
+			}
 			dialog.showModal();
 		}
 	});
@@ -24,11 +35,9 @@
 
 <dialog class="modal" bind:this={dialog} onclose={onClose}>
 	<div class="modal-box">
-		<form method="POST" action="?/createBudgetYear" use:enhance={() => {
+		<form method="POST" action={isEditing ? "?/updateBudgetYear" : "?/createBudgetYear"} use:enhance={() => {
 			return async ({ formData, result, update }) => {
-				console.log("Submitted:", Object.fromEntries(formData));
 				if (result.type === "success") {
-					console.log("Created:", result.data?.entry);
 					await update();
 					handleClose();
 				}
@@ -40,8 +49,11 @@
 				</svg>
 			</button>
 
-			<h3 class="text-lg font-bold mb-4">Add Budget Year</h3>
+			<h3 class="text-lg font-bold mb-4">{isEditing ? "Edit Budget Year" : "Add Budget Year"}</h3>
 
+			{#if isEditing}
+				<input type="hidden" name="id" value={entry!._id as string} />
+			{/if}
 			<input type="hidden" name="title" value={budgetTitle} />
 
 			<fieldset class="form-control mb-3">
@@ -60,12 +72,22 @@
 
 			<div class="form-control mb-3">
 				<label class="label" for="year-select"><span class="label-text">Year</span></label>
-				<select id="year-select" name="year" class="select select-bordered w-full" required>
+				<select id="year-select" name="year" class="select select-bordered w-full" required bind:value={selectedYear}>
 					{#each Array.from({ length: 5 }, (_, i) => new Date().getFullYear() + i) as year}
-						<option value={year}>{year}</option>
+						<option value={String(year)}>{year}</option>
 					{/each}
 				</select>
 			</div>
+
+			{#if isEditing}
+				<div class="form-control mb-3">
+					<label class="label" for="status-select"><span class="label-text">Status</span></label>
+					<select id="status-select" name="status" class="select select-bordered w-full" bind:value={selectedStatus}>
+						<option value="Active">Active</option>
+						<option value="Inactive">Inactive</option>
+					</select>
+				</div>
+			{/if}
 
 			<div class="modal-action">
 				<button type="button" class="btn" onclick={handleClose}>Cancel</button>

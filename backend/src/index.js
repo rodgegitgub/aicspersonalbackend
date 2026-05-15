@@ -9,6 +9,7 @@ import subsidyRoutes from "./routes/subsidy.js";
 import barangayRoutes from "./routes/barangay.js";
 import constituentsDataRoutes from "./routes/constituentsData.js";
 import claimRoutes from "./routes/claim.js";
+import userRoutes from "./routes/user.js";
 
 const app = express();
 const PORT = 2036;
@@ -24,6 +25,7 @@ app.use("/aics-sys/api/subsidy", subsidyRoutes);
 app.use("/aics-sys/api/barangay", barangayRoutes);
 app.use("/aics-sys/api/constituents-data", constituentsDataRoutes);
 app.use("/aics-sys/api/claim", claimRoutes);
+app.use("/aics-sys/api/user", userRoutes);
 
 app.get("/", (req, res) => {
 	res.json({ status: "AICS Local Backend running" });

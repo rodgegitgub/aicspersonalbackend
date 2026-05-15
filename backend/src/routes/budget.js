@@ -21,9 +21,9 @@ router.post("/", async (req, res) => {
 	}
 });
 
-router.delete("/:id", async (req, res) => {
+router.put("/:id", async (req, res) => {
 	try {
-		const data = await Budget.findByIdAndDelete(req.params.id);
+		const data = await Budget.findByIdAndUpdate(req.params.id, req.body, { new: true });
 		res.json({ data });
 	} catch (err) {
 		res.status(500).json({ error: err.message });
