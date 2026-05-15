@@ -1,6 +1,14 @@
 <script lang="ts">
 	let dialog: HTMLDialogElement;
 
+	interface Dependent {
+		_id?: string;
+		depend_lastname: string;
+		depend_firstname: string;
+		depend_middlename?: string;
+		depend_ext?: string;
+	}
+
 	interface Constituent {
 		_id: string;
 		hoh_lastname: string;
@@ -11,15 +19,10 @@
 		hoh_purok?: string;
 		hoh_street?: string;
 		hoh_barangay_id?: { _id: string; name: string };
-		hoh_dependents?: {
-			depend_lastname: string;
-			depend_firstname: string;
-			depend_middlename?: string;
-			depend_ext?: string;
-		}[];
+		hoh_dependents?: Dependent[];
 	}
 
-	let { open, onClose, onSave, budgetYear, office, subsidyType, constituents }: { open: boolean; onClose: () => void; onSave?: (claim: any) => void; budgetYear?: { title?: string; year?: number } | null; office?: { name?: string } | null; subsidyType?: string; constituents?: Constituent[] } = $props();
+	let { open, onClose, onSave, budgetYear, office, subsidyType, subsidies, constituents }: { open: boolean; onClose: () => void; onSave?: (claim: any) => void; budgetYear?: { title?: string; year?: number } | null; office?: { name?: string } | null; subsidyType?: string; subsidies?: { _id: string }[]; constituents?: Constituent[] } = $props();
 
 	let dateApplied = $state("");
 	let patientName = $state("");
@@ -31,14 +34,14 @@
 	let patientIsClaimant = $state(false);
 
 	function buildEntries(list: Constituent[]) {
-		const entries: { name: string; householdId: string }[] = [];
+		const entries: { name: string; id: string; householdId: string }[] = [];
 		for (const c of list) {
 			const ho = [c.hoh_firstname, c.hoh_middlename, c.hoh_lastname, c.hoh_suffix].filter(Boolean).join(" ");
-			if (ho) entries.push({ name: ho, householdId: c._id });
+			if (ho) entries.push({ name: ho, id: c._id, householdId: c._id });
 			if (c.hoh_dependents) {
 				for (const d of c.hoh_dependents) {
 					const dn = [d.depend_firstname, d.depend_middlename, d.depend_lastname, d.depend_ext].filter(Boolean).join(" ");
-					if (dn) entries.push({ name: dn, householdId: c._id });
+					if (dn) entries.push({ name: dn, id: (d as any)._id || c._id, householdId: c._id });
 				}
 			}
 		}
@@ -47,22 +50,24 @@
 
 	let allEntries = $derived(buildEntries(constituents || []));
 	let patientOptions = $derived([...new Set(allEntries.map(e => e.name))].sort());
-	let selectedHouseholdId = $derived(
-		patientName ? allEntries.find(e => e.name === patientName)?.householdId : undefined
+	let selectedEntry = $derived(
+		patientName ? allEntries.find(e => e.name === patientName) : undefined
 	);
+	let selectedHouseholdId = $derived(selectedEntry?.householdId);
 	let claimantOptions = $derived(
 		selectedHouseholdId
 			? allEntries.filter(e => e.householdId === selectedHouseholdId).map(e => e.name).sort()
 			: patientOptions
 	);
 
-	let patientId = $derived(selectedHouseholdId || "");
-	let claimantId = $derived(
-		claimantName ? (allEntries.find(e => e.name === claimantName)?.householdId || "") : ""
+	let patientId = $derived(selectedEntry?.id || "");
+	let claimantEntry = $derived(
+		claimantName ? allEntries.find(e => e.name === claimantName) : undefined
 	);
+	let claimantId = $derived(claimantEntry?.id || "");
 
 	let selectedConstituent = $derived(
-		patientId ? (constituents || []).find(c => c._id === patientId) : undefined
+		selectedHouseholdId ? (constituents || []).find(c => c._id === selectedHouseholdId) : undefined
 	);
 
 	let constituentAddress = $derived(
@@ -109,10 +114,12 @@
 		const claim = {
 			officeID: office?._id || null,
 			budgetID: budgetYear?._id || null,
-			subsidyID: null,
+			subsidyID: subsidies?.[0]?._id || null,
 			dateApplied,
 			patientID: patientId || null,
+			patientName: patientName,
 			claimantID: claimantId || null,
+			claimantName: claimantName,
 			amountRequested: Number(amountRequested.replace(/[^\d]/g, "")) || 0,
 			amountDisbursed: Number(amountDisbursed.replace(/[^\d]/g, "")) || 0,
 			claimDate,

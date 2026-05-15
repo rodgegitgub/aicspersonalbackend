@@ -8,6 +8,7 @@ import officeDistributionRoutes from "./routes/officeDistribution.js";
 import subsidyRoutes from "./routes/subsidy.js";
 import barangayRoutes from "./routes/barangay.js";
 import constituentsDataRoutes from "./routes/constituentsData.js";
+import claimRoutes from "./routes/claim.js";
 
 const app = express();
 const PORT = 2036;
@@ -22,6 +23,7 @@ app.use("/aics-sys/api/officeDistribution", officeDistributionRoutes);
 app.use("/aics-sys/api/subsidy", subsidyRoutes);
 app.use("/aics-sys/api/barangay", barangayRoutes);
 app.use("/aics-sys/api/constituents-data", constituentsDataRoutes);
+app.use("/aics-sys/api/claim", claimRoutes);
 
 app.get("/", (req, res) => {
 	res.json({ status: "AICS Local Backend running" });

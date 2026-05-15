@@ -1,12 +1,13 @@
 <script lang="ts">
 	import { page } from "$app/stores";
+	import { invalidateAll } from "$app/navigation";
 	import AddClaim from "$lib/modals/AddClaim.svelte";
 
 	let { data } = $props();
 
 	let budgetId = $derived($page.url.searchParams.get("budgetId") ?? "");
 	let showAddClaim = $state(false);
-	let claims = $state<any[]>([]);
+	let saving = $state(false);
 
 	const fmt = (n: number) =>
 		new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP", minimumFractionDigits: 2 }).format(n);
@@ -17,8 +18,22 @@
 		return date.toLocaleDateString("en-PH", { year: "numeric", month: "short", day: "numeric" });
 	};
 
-	function handleSaveClaim(claim: any) {
-		claims = [...claims, claim];
+	async function handleSaveClaim(claim: any) {
+		saving = true;
+		try {
+			const res = await fetch("http://localhost:2036/aics-sys/api/claim", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify(claim)
+			});
+			if (!res.ok) throw new Error("Failed to save");
+			await invalidateAll();
+		} catch (err) {
+			console.error("Save failed:", err);
+		} finally {
+			saving = false;
+			showAddClaim = false;
+		}
 	}
 </script>
 
@@ -70,10 +85,10 @@
 						</tr>
 					</thead>
 					<tbody>
-						{#each claims as c}
+						{#each data.claims as c}
 							<tr>
-								<td class="font-medium">{c.patientName}</td>
-								<td>{c.claimantName}</td>
+								<td class="font-medium">{c.patientName || "—"}</td>
+								<td>{c.claimantName || "—"}</td>
 								<td>{fmtDate(c.dateApplied)}</td>
 								<td class="text-right font-mono">{fmt(c.amountRequested)}</td>
 							</tr>
@@ -94,4 +109,4 @@
 	</div>
 </div>
 
-<AddClaim open={showAddClaim} onClose={() => showAddClaim = false} onSave={handleSaveClaim} budgetYear={data.budgetYear} office={data.office} subsidyType={data.type} constituents={data.constituents} />
+<AddClaim open={showAddClaim} onClose={() => showAddClaim = false} onSave={handleSaveClaim} budgetYear={data.budgetYear} office={data.office} subsidyType={data.type} subsidies={data.subsidies} constituents={data.constituents} />

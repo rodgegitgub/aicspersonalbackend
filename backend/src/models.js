@@ -100,6 +100,25 @@ const constituentsDataSchema = new mongoose.Schema({
 	hoh_dependents: [dependentSchema]
 }, { timestamps: true });
 
+// ═══════════════════════════════════════════════════════════════
+// Claim — Individual claims filed under a subsidy
+// Links a patient/claimant (from constituents) to a specific subsidy
+// ═══════════════════════════════════════════════════════════════
+const claimSchema = new mongoose.Schema({
+	officeID:     { type: mongoose.Schema.Types.ObjectId, ref: "Office" },
+	budgetID:     { type: mongoose.Schema.Types.ObjectId, ref: "Budget" },
+	subsidyID:    { type: mongoose.Schema.Types.ObjectId, ref: "Subsidy" },
+	dateApplied:  { type: Date, required: true },
+	patientID:    { type: String, required: true },
+	patientName:  { type: String, required: true },
+	claimantID:   { type: String, required: true },
+	claimantName: { type: String, required: true },
+	amountRequested: { type: Number, required: true },
+	amountDisbursed: { type: Number, default: 0 },
+	claimDate:    { type: Date },
+	voucherNumber:{ type: String, default: "" }
+}, { timestamps: true });
+
 export const Budget = mongoose.model("Budget", budgetSchema);
 export const AICS_Detail = mongoose.model("AICS_Detail", aicsDetailSchema);
 export const Office = mongoose.model("Office", officeSchema);
@@ -107,3 +126,4 @@ export const Office_Distribution = mongoose.model("Office_Distribution", officeD
 export const Subsidy = mongoose.model("Subsidy", subsidySchema);
 export const Barangay = mongoose.model("Barangay", barangaySchema);
 export const Constituents_Data = mongoose.model("Constituents_Data", constituentsDataSchema);
+export const Claim = mongoose.model("Claim", claimSchema);

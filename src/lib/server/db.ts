@@ -5,6 +5,7 @@ const OFFICE_DISTRIBUTION_API_BASE = "http://localhost:2036/aics-sys/api/officeD
 const SUBSIDY_API_BASE = "http://localhost:2036/aics-sys/api/subsidy";
 const CONSTITUENTS_API_BASE = "http://localhost:2036/aics-sys/api/constituents-data";
 const BARANGAY_API_BASE = "http://localhost:2036/aics-sys/api/barangay";
+const CLAIM_API_BASE = "http://localhost:2036/aics-sys/api/claim";
 
 // ═══════════════════════════════════════════════════════════════
 // /budget — Budget Years
@@ -373,6 +374,41 @@ const BARANGAY_API_BASE = "http://localhost:2036/aics-sys/api/barangay";
 	export async function getBarangays() {
 		const response = await fetch(BARANGAY_API_BASE);
 		if (!response.ok) throw new Error(`Failed to fetch barangays: ${response.status}`);
+		const result = await response.json();
+		return result.data;
+	}
+
+// ═══════════════════════════════════════════════════════════════
+// /claim — Claims Registry
+// ═══════════════════════════════════════════════════════════════
+
+	// ═══════════════════════════════════════════════════════════════
+	// Function: getClaims
+	// Purpose: Fetch all claim records with populated refs
+	// Returns: Array of claim objects
+	// Endpoint: GET /claim
+	// ═══════════════════════════════════════════════════════════════
+	export async function getClaims() {
+		const response = await fetch(CLAIM_API_BASE);
+		if (!response.ok) throw new Error(`Failed to fetch claims: ${response.status}`);
+		const result = await response.json();
+		return result.data;
+	}
+
+	// ═══════════════════════════════════════════════════════════════
+	// Function: createClaim
+	// Purpose: Create a new claim record
+	// Params: data (object matching Claim schema)
+	// Returns: Created claim object
+	// Endpoint: POST /claim
+	// ═══════════════════════════════════════════════════════════════
+	export async function createClaim(data: Record<string, unknown>) {
+		const response = await fetch(CLAIM_API_BASE, {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify(data)
+		});
+		if (!response.ok) throw new Error(`Failed to create claim: ${response.status}`);
 		const result = await response.json();
 		return result.data;
 	}
