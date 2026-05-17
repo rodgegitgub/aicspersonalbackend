@@ -124,10 +124,24 @@ const claimSchema = new mongoose.Schema({
 // ═══════════════════════════════════════════════════════════════
 const userSchema = new mongoose.Schema({
 	name: { type: String, required: true },
-	officeId: { type: mongoose.Schema.Types.ObjectId, ref: "Office", required: true },
+	officeId: { type: mongoose.Schema.Types.ObjectId, ref: "Office" },
 	status: { type: String, enum: ["Active", "Inactive"], default: "Active" },
 	username: { type: String, required: true, unique: true },
 	password: { type: String, required: true }
+}, { timestamps: true });
+
+// ═══════════════════════════════════════════════════════════════
+// AuditLog — Tracks all changes made by users
+// Records who did what, when, and on which resource
+// ═══════════════════════════════════════════════════════════════
+const auditLogSchema = new mongoose.Schema({
+	userId: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+	userName: { type: String },
+	action: { type: String, enum: ["CREATE", "UPDATE", "DELETE"], required: true },
+	resource: { type: String, required: true },
+	resourceId: { type: mongoose.Schema.Types.ObjectId },
+	description: { type: String, required: true },
+	details: { type: mongoose.Schema.Types.Mixed }
 }, { timestamps: true });
 
 export const Budget = mongoose.model("Budget", budgetSchema);
@@ -139,3 +153,4 @@ export const Barangay = mongoose.model("Barangay", barangaySchema);
 export const Constituents_Data = mongoose.model("Constituents_Data", constituentsDataSchema);
 export const Claim = mongoose.model("Claim", claimSchema);
 export const User = mongoose.model("User", userSchema);
+export const AuditLog = mongoose.model("AuditLog", auditLogSchema);

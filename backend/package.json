@@ -7,9 +7,10 @@
 		"start": "node src/index.js"
 	},
 	"dependencies": {
+		"bcryptjs": "^3.0.3",
 		"cors": "^2.8.5",
 		"express": "^4.21.0",
-		"mongoose": "^8.8.0",
-		"mongodb-memory-server": "^10.1.0"
+		"mongodb-memory-server": "^10.1.0",
+		"mongoose": "^8.8.0"
 	}
 }

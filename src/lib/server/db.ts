@@ -32,10 +32,10 @@ const USER_API_BASE = "http://localhost:2036/aics-sys/api/user";
 	// Returns: Created budget year object
 	// Endpoint: POST /budget
 	// ═══════════════════════════════════════════════════════════════
-	export async function createBudgetYear(data: { title: string; type: string; year: number }) {
+	export async function createBudgetYear(data: { title: string; type: string; year: number }, headers?: Record<string, string>) {
 		const response = await fetch(API_BASE, {
 			method: "POST",
-			headers: { "Content-Type": "application/json" },
+			headers: { "Content-Type": "application/json", ...headers },
 			body: JSON.stringify(data)
 		});
 		if (!response.ok) throw new Error(`Failed to create budget year: ${response.status}`);
@@ -50,10 +50,10 @@ const USER_API_BASE = "http://localhost:2036/aics-sys/api/user";
 	// Returns: Updated budget year object
 	// Endpoint: PUT /budget/{id}
 	// ═══════════════════════════════════════════════════════════════
-	export async function updateBudgetYear(id: string, data: { title?: string; type?: string; year?: number; status?: string }) {
+	export async function updateBudgetYear(id: string, data: { title?: string; type?: string; year?: number; status?: string }, headers?: Record<string, string>) {
 		const response = await fetch(`${API_BASE}/${id}`, {
 			method: "PUT",
-			headers: { "Content-Type": "application/json" },
+			headers: { "Content-Type": "application/json", ...headers },
 			body: JSON.stringify(data)
 		});
 		if (!response.ok) throw new Error(`Failed to update budget year: ${response.status}`);
@@ -441,13 +441,29 @@ const USER_API_BASE = "http://localhost:2036/aics-sys/api/user";
 	// Returns: Created user object
 	// Endpoint: POST /user
 	// ═══════════════════════════════════════════════════════════════
-	export async function createUser(data: { name: string; officeId: string; status: string; username: string; password: string }) {
+	export async function createUser(data: { name: string; officeId: string; status: string; username: string; password: string }, headers?: Record<string, string>) {
 		const response = await fetch(USER_API_BASE, {
 			method: "POST",
-			headers: { "Content-Type": "application/json" },
+			headers: { "Content-Type": "application/json", ...headers },
 			body: JSON.stringify(data)
 		});
 		if (!response.ok) throw new Error(`Failed to create user: ${response.status}`);
 		const result = await response.json();
 		return result.data;
+	}
+
+// ═══════════════════════════════════════════════════════════════
+// /audit — Audit Logs
+// ═══════════════════════════════════════════════════════════════
+
+	export async function getAuditLogs(params: { page?: number; limit?: number; userId?: string; action?: string; resource?: string } = {}) {
+		const qs = new URLSearchParams();
+		if (params.page) qs.set("page", String(params.page));
+		if (params.limit) qs.set("limit", String(params.limit));
+		if (params.userId) qs.set("userId", params.userId);
+		if (params.action) qs.set("action", params.action);
+		if (params.resource) qs.set("resource", params.resource);
+		const response = await fetch("http://localhost:2036/aics-sys/api/audit?" + qs.toString());
+		if (!response.ok) throw new Error(`Failed to fetch audit logs: ${response.status}`);
+		return response.json();
 	}

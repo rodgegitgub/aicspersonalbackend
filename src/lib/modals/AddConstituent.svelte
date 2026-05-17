@@ -1,7 +1,10 @@
 <script lang="ts">
 	import { invalidateAll } from "$app/navigation";
+	import { currentUser } from "$lib/stores/auth";
 
 	let dialog: HTMLDialogElement;
+	let user = $state<Record<string, unknown> | null>(null);
+	currentUser.subscribe((u) => { user = u; });
 
 	let { open, onClose, barangays }: { open: boolean; onClose: () => void; barangays: Array<{ _id: string; name: string }> } = $props();
 
@@ -102,7 +105,7 @@
 			console.log("AddConstituent payload:", JSON.stringify(payload, null, 2));
 			const res = await fetch("http://localhost:2036/aics-sys/api/constituents-data", {
 				method: "POST",
-				headers: { "Content-Type": "application/json" },
+				headers: { "Content-Type": "application/json", "x-user-id": user?._id as string || "", "x-user-name": user?.name as string || "" },
 				body: JSON.stringify(payload)
 			});
 			const result = await res.json();

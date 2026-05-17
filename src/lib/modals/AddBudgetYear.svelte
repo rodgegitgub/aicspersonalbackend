@@ -1,7 +1,11 @@
 <script lang="ts">
 	import { enhance } from "$app/forms";
+	import { currentUser } from "$lib/stores/auth";
 
 	let dialog: HTMLDialogElement;
+
+	let user = $state<Record<string, unknown> | null>(null);
+	currentUser.subscribe((u) => { user = u; });
 
 	let { open, entry = null, onClose }: { open: boolean; entry?: Record<string, unknown> | null; onClose: () => void } = $props();
 
@@ -51,6 +55,8 @@
 
 			<h3 class="text-lg font-bold mb-4">{isEditing ? "Edit Budget Year" : "Add Budget Year"}</h3>
 
+			<input type="hidden" name="userId" value={user?._id as string || ""} />
+			<input type="hidden" name="userName" value={user?.name as string || ""} />
 			{#if isEditing}
 				<input type="hidden" name="id" value={entry!._id as string} />
 			{/if}

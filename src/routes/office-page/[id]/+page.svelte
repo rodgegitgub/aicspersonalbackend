@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { page } from "$app/stores";
 	import { invalidateAll } from "$app/navigation";
+	import { currentUser } from "$lib/stores/auth";
 	import SubsidyAssignment from "$lib/modals/SubsidyAssignment.svelte";
 	import AddClaim from "$lib/modals/AddClaim.svelte";
 
@@ -24,6 +25,8 @@
 	let showAddClaim = $state(false);
 	let budgetId = $derived($page.url.searchParams.get("budgetId") ?? "");
 	let selectedType = $state("");
+	let user = $state<Record<string, unknown> | null>(null);
+	currentUser.subscribe((u) => { user = u; });
 
 	let distributions = $state<Array<{ _id: string; subsidyType: string; amount: number; officeId: string; budgetId: string }>>([]);
 
@@ -71,6 +74,8 @@
 			: []
 	);
 
+	let claimedPatientIds = $derived(filteredClaims.map((c: any) => c.patientID?.toString ? c.patientID.toString() : c.patientID).filter(Boolean));
+
 	const totalClaimed = $derived(filteredClaims.reduce((s: number, c: any) => s + (c.amountDisbursed || 0), 0));
 	const remainingBalanceForType = $derived(
 		selectedSubsidies.reduce((s, d) => s + d.amount, 0) - totalClaimed
@@ -91,7 +96,7 @@
 		try {
 			const res = await fetch("http://localhost:2036/aics-sys/api/claim", {
 				method: "POST",
-				headers: { "Content-Type": "application/json" },
+				headers: { "Content-Type": "application/json", "x-user-id": user?._id as string || "", "x-user-name": user?.name as string || "" },
 				body: JSON.stringify(claim)
 			});
 			if (!res.ok) throw new Error("Failed to save");
@@ -104,11 +109,20 @@
 	}
 
 	async function onSave(subsidyData: { subsidyType: string; amount: number; officeId: string; budgetId: string }) {
+		if (!subsidyData.budgetId) {
+			alert("Please select a budget year first before distributing allocations.");
+			return;
+		}
 		const res = await fetch("http://localhost:2036/aics-sys/api/subsidy", {
 			method: "POST",
-			headers: { "Content-Type": "application/json" },
+			headers: { "Content-Type": "application/json", "x-user-id": user?._id as string || "", "x-user-name": user?.name as string || "" },
 			body: JSON.stringify(subsidyData)
 		});
+		if (!res.ok) {
+			const err = await res.json().catch(() => ({}));
+			alert("Failed to save: " + (err.error || res.statusText));
+			return;
+		}
 		const result = await res.json();
 		if (result.data) {
 			distributions = [...distributions, result.data];
@@ -157,7 +171,7 @@
 		<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-4"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3v11.25A2.25 2.25 0 0 0 6 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0 1 18 16.5h-2.25m-7.5 0h7.5m-7.5 0-1 3m8.5-3 1 3m0 0 .5 1.5m-.5-1.5h-9.5m0 0-.5 1.5m.75-9 3-3 2.148 2.148A12.061 12.061 0 0 1 16.5 7.605" /></svg>
 		Ledger
 	</a>
-	<button class="btn btn-sm btn-primary" onclick={() => showSubsidy = true} disabled={remainingBalance <= 0}>
+	<button class="btn btn-sm btn-primary" onclick={() => showSubsidy = true} disabled={remainingBalance <= 0 || !budgetId}>
 		<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-4"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15" /></svg>
 		Distribute
 	</button>
@@ -220,4 +234,4 @@
 
 <SubsidyAssignment open={showSubsidy} onClose={() => showSubsidy = false} onSave={onSave} officeId={data.office._id} budgetId={budgetId} remainingBalance={remainingBalance} office={data.office} />
 
-<AddClaim open={showAddClaim} onClose={() => showAddClaim = false} onSave={handleSaveClaim} budgetYear={data.selectedBudgetYear} office={data.office} subsidyType={selectedType} subsidies={selectedSubsidies} constituents={data.constituents} />
+<AddClaim open={showAddClaim} onClose={() => showAddClaim = false} onSave={handleSaveClaim} budgetYear={data.selectedBudgetYear} office={data.office} subsidyType={selectedType} subsidies={selectedSubsidies} constituents={data.constituents} claimedPatientIds={claimedPatientIds} />

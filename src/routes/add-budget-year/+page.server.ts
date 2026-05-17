@@ -9,6 +9,12 @@ export async function load() {
 	}
 }
 
+function userHeaders(formData: FormData): Record<string, string> {
+	const uid = formData.get("userId") as string;
+	const uname = formData.get("userName") as string;
+	return uid ? { "x-user-id": uid, "x-user-name": uname } : {};
+}
+
 export const actions = {
 	createBudgetYear: async ({ request }) => {
 		const formData = await request.formData();
@@ -17,7 +23,7 @@ export const actions = {
 		const year = parseInt(formData.get("year") as string);
 
 		try {
-			const entry = await createBudgetYear({ title, type, year });
+			const entry = await createBudgetYear({ title, type, year }, userHeaders(formData));
 			return { success: true, entry };
 		} catch (error) {
 			return { success: false, error: String(error) };
@@ -33,7 +39,7 @@ export const actions = {
 		const title = type === "AICS Budget" ? "AICS" : type === "MAIP Budget" ? "MAIP" : "";
 
 		try {
-			const entry = await updateBudgetYear(id, { title, type, year, status });
+			const entry = await updateBudgetYear(id, { title, type, year, status }, userHeaders(formData));
 			return { success: true, entry };
 		} catch (error) {
 			return { success: false, error: String(error) };

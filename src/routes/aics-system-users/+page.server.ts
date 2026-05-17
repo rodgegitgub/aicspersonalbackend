@@ -18,8 +18,12 @@ export const actions = {
 		const username = formData.get("username") as string;
 		const password = formData.get("password") as string;
 
+		const uid = formData.get("userId") as string;
+		const uname = formData.get("userName") as string;
+		const headers = uid ? { "x-user-id": uid, "x-user-name": uname } : {};
+
 		try {
-			const entry = await createUser({ name, officeId, status, username, password });
+			const entry = await createUser({ name, officeId, status, username, password }, headers);
 			return { success: true, entry };
 		} catch (error) {
 			return { success: false, error: String(error) };

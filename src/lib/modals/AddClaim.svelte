@@ -23,7 +23,7 @@
 		hoh_deceased?: boolean;
 	}
 
-	let { open, onClose, onSave, budgetYear, office, subsidyType, subsidies, constituents }: { open: boolean; onClose: () => void; onSave?: (claim: any) => void; budgetYear?: { title?: string; year?: number } | null; office?: { name?: string } | null; subsidyType?: string; subsidies?: { _id: string }[]; constituents?: Constituent[] } = $props();
+	let { open, onClose, onSave, budgetYear, office, subsidyType, subsidies, constituents, claimedPatientIds = [] }: { open: boolean; onClose: () => void; onSave?: (claim: any) => void; budgetYear?: { title?: string; year?: number } | null; office?: { name?: string } | null; subsidyType?: string; subsidies?: { _id: string }[]; constituents?: Constituent[]; claimedPatientIds?: string[] } = $props();
 
 	let dateApplied = $state("");
 	let patientName = $state("");
@@ -53,10 +53,12 @@
 
 	let isBurial = $derived(subsidyType?.toLowerCase() === "burial");
 
+	let claimedSet = $derived(new Set(claimedPatientIds));
+
 	let patientEntries = $derived(
 		isBurial
 			? (constituents || [])
-				.filter(c => c.hoh_deceased)
+				.filter(c => c.hoh_deceased && !claimedSet.has(c._id))
 				.map(c => ({
 					name: [c.hoh_firstname, c.hoh_middlename, c.hoh_lastname, c.hoh_suffix].filter(Boolean).join(" "),
 					id: c._id,

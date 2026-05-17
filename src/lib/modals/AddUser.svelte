@@ -1,9 +1,13 @@
 <script lang="ts">
 	import { enhance } from "$app/forms";
+	import { currentUser } from "$lib/stores/auth";
 
 	let dialog: HTMLDialogElement;
 
 	let { open, onClose, onSave, offices = [] }: { open: boolean; onClose: () => void; onSave: () => void; offices?: Array<{ _id: string; name: string }> } = $props();
+
+	let user = $state<Record<string, unknown> | null>(null);
+	currentUser.subscribe((u) => { user = u; });
 
 	let name = $state("");
 	let officeId = $state("");
@@ -45,6 +49,9 @@
 			</button>
 
 			<h3 class="text-lg font-bold mb-4">Add User</h3>
+
+			<input type="hidden" name="userId" value={user?._id as string || ""} />
+			<input type="hidden" name="userName" value={user?.name as string || ""} />
 
 			<div class="form-control mb-3">
 				<label class="label" for="name-input"><span class="label-text">Name</span></label>
